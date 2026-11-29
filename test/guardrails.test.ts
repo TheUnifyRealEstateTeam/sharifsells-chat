@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { composeReply } from "../src/chat";
 import { COPY, PHONES, REPLIES } from "../src/copy";
 import {
   classifyPolicy,
@@ -184,6 +185,31 @@ describe("policy guardrails", () => {
     });
     expect(shaped).toBe(REPLIES.askCommute);
     expect(shaped.toLowerCase()).not.toContain("princeton");
+  });
+
+  it("overviews coaching, the crew, and the systems when the visitor is not sure", async () => {
+    const asked =
+      "What part of the work do you want to hear about, the coaching, the crew, or the systems we use day to day?";
+    const result = await composeReply({
+      messages: [
+        { role: "assistant", content: COPY.greeting },
+        { role: "user", content: "I'm curious about joining the team." },
+        { role: "assistant", content: asked },
+        { role: "user", content: "Tell me more about the work." },
+        { role: "assistant", content: asked },
+        { role: "user", content: "Still deciding." },
+        { role: "assistant", content: asked },
+        { role: "user", content: "Not sure." },
+      ],
+      model: async () => "Let me take your number.",
+      offered: false,
+      dismissed: false,
+    });
+    expect(result.leadOffer).toBe(false);
+    expect(result.reply.toLowerCase()).toContain("coaching");
+    expect(result.reply.toLowerCase()).toContain("crew");
+    expect(result.reply.toLowerCase()).toContain("systems");
+    expect(result.reply).not.toContain("Let me take your number.");
   });
 
   it("counts a not ready number as a decline", () => {

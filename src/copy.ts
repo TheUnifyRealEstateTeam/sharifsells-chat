@@ -56,6 +56,9 @@ export const COPY = {
   townsLabel: "Towns",
   priceLabel: "Price range",
   addressLabel: "Property address",
+  brokerageLabel: "Current brokerage",
+  yearsLabel: "Years licensed",
+  recruitNoteLabel: "What do you want to know?",
   chips: [
     { label: "I'm looking to buy", text: "I'm looking to buy a home." },
     { label: "I'm thinking of selling", text: "I'm thinking of selling my home." },
@@ -78,6 +81,8 @@ export const REPLIES = {
     "I don't label towns as good or bad for families. That's a fair housing line I stay careful about. Tell me what you want in the home and I'll help with that.",
   recruitPay:
     "I can't talk about pay, splits, or income. I can still walk through the coaching, the crew, and the systems. What part of the work do you want to hear about?",
+  supportOverview:
+    "Coaching is help when a deal or a skill gets stuck, the crew is other agents you can call, and the systems keep listings and paperwork organized. I can go deeper on any of them. Which should we start with?",
   cash:
     "I can't point you to a cash offer company or talk through that kind of offer. If you're thinking of selling, an agent on the team can walk through your options. What's going on with the house?",
   phone: `You can call or text the team line at ${PHONES.team}. The eXp Realty office line is ${PHONES.exp}. Want to keep chatting here instead?`,

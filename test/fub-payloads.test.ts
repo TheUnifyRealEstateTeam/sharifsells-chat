@@ -108,6 +108,30 @@ describe("Follow Up Boss payloads", () => {
     expect(event.message).toContain("Intent: Agent recruiting");
   });
 
+  it("puts brokerage and years in the recruiting note and leaves out buyer fields", () => {
+    const event = buildFubEvent(
+      lead({
+        intent: "recruit",
+        brokerage: "Example Realty",
+        yearsLicensed: "6",
+        recruitNote: "How the systems work",
+        towns: "Princeton",
+        priceRange: "a range",
+        address: "1 Main St",
+      }),
+      config,
+    );
+    expect(event.source).toBe("Sharifsells.com AI Chat Recruiting");
+    expect(event.person.tags).toEqual(["Recruit"]);
+    expect(event.property).toBeUndefined();
+    expect(event.message).toContain("Current brokerage: Example Realty");
+    expect(event.message).toContain("Years licensed: 6");
+    expect(event.message).toContain("What they want to know: How the systems work");
+    expect(event.message).not.toContain("Towns:");
+    expect(event.message).not.toContain("Price range:");
+    expect(event.message).not.toContain("Property address:");
+  });
+
   it("posts with basic auth, an empty password, and the X-System header", async () => {
     const fetchImpl = vi.fn(async () => new Response("{}", { status: 201 }));
     const event = buildFubEvent(lead(), config);

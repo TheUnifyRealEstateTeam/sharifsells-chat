@@ -27,6 +27,9 @@ export type LeadInput = {
   towns?: string;
   priceRange?: string;
   address?: string;
+  brokerage?: string;
+  yearsLicensed?: string;
+  recruitNote?: string;
   consent: boolean;
   transcript: ChatMessage[];
   pageUrl?: string;

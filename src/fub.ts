@@ -86,13 +86,17 @@ export function allowedPageUrl(value: string | undefined): string | undefined {
 }
 
 export function buildLeadMessage(input: LeadInput): string {
-  const lines = [
-    `Intent: ${INTENT_LABEL[input.intent]}`,
-    `Timeline: ${cleanField(input.timeline) || "not given"}`,
-    `Towns: ${cleanField(input.towns) || "not given"}`,
-  ];
-  if (cleanField(input.priceRange)) lines.push(`Price range: ${cleanField(input.priceRange)}`);
-  if (cleanField(input.address)) lines.push(`Property address: ${cleanField(input.address)}`);
+  const lines = [`Intent: ${INTENT_LABEL[input.intent]}`];
+  if (input.intent === "recruit") {
+    lines.push(`Current brokerage: ${cleanField(input.brokerage) || "not given"}`);
+    lines.push(`Years licensed: ${cleanField(input.yearsLicensed) || "not given"}`);
+    if (cleanField(input.recruitNote)) lines.push(`What they want to know: ${cleanField(input.recruitNote)}`);
+  } else {
+    lines.push(`Timeline: ${cleanField(input.timeline) || "not given"}`);
+    lines.push(`Towns: ${cleanField(input.towns) || "not given"}`);
+    if (cleanField(input.priceRange)) lines.push(`Price range: ${cleanField(input.priceRange)}`);
+    if (cleanField(input.address)) lines.push(`Property address: ${cleanField(input.address)}`);
+  }
   lines.push(`Consent to call or text: ${input.consent ? "yes" : "no"}`);
   const page = allowedPageUrl(input.pageUrl);
   if (page) lines.push(`Page: ${page}`);

@@ -38,6 +38,10 @@ describe("widget delivery", () => {
     expect(source).toContain("/logo-white.png");
     expect(source).toContain("/logo-white@2x.png");
     expect(source).toContain("Not now");
+    expect(source).toContain("Current brokerage");
+    expect(source).toContain("Years licensed");
+    expect(source).toContain("What do you want to know?");
+    expect(source).toContain(".field[hidden] { display: none !important; }");
     expect(source).toContain("overscroll-behavior: contain");
     expect(source).toContain("100dvh");
     expect(source).toContain("generate_lead");

@@ -240,7 +240,7 @@ export const widgetRuntime = `(function () {
 
     function inferIntent(messages) {
       var blob = messages.filter(function (m) { return m.role === "user"; }).map(function (m) { return m.content; }).join(" ").toLowerCase();
-      if (/\\b(join|recruit|agent)\\b/.test(blob)) return "recruit";
+      if (/\\b(join\\w*|recruit\\w*|\\bagent\\b|brokerage)\\b/.test(blob)) return "recruit";
       if (/\\b(sell|worth|home value)\\b/.test(blob)) return "seller";
       return "buyer";
     }
@@ -269,6 +269,13 @@ export const widgetRuntime = `(function () {
       var towns = field("input", COPY.townsLabel);
       var price = field("input", COPY.priceLabel);
       var address = field("input", COPY.addressLabel);
+      var brokerage = field("input", COPY.brokerageLabel);
+      brokerage.input.placeholder = "Optional";
+      var years = field("input", COPY.yearsLabel);
+      years.input.placeholder = "Optional";
+      years.input.inputMode = "numeric";
+      var recruitNote = field("input", COPY.recruitNoteLabel);
+      recruitNote.input.placeholder = "Optional";
       var consentText = el("p", "consent");
       consentText.id = "ss-consent";
       consentText.textContent = COPY.consent;
@@ -300,7 +307,7 @@ export const widgetRuntime = `(function () {
       submit.type = "submit";
       submit.textContent = COPY.leadSubmit;
       actions.append(dismiss, submit);
-      card.append(title, help, intent.wrap, name.wrap, email.wrap, timeline.wrap, towns.wrap, price.wrap, address.wrap, consentText, check, phone.wrap, hpWrap, actions);
+      card.append(title, help, intent.wrap, name.wrap, email.wrap, timeline.wrap, towns.wrap, price.wrap, address.wrap, brokerage.wrap, years.wrap, recruitNote.wrap, consentText, check, phone.wrap, hpWrap, actions);
       box.addEventListener("change", function () { phone.input.disabled = !box.checked; if (!box.checked) phone.input.value = ""; });
       intent.input.addEventListener("change", sync);
       dismiss.addEventListener("click", function () {
@@ -333,6 +340,9 @@ export const widgetRuntime = `(function () {
             towns: towns.input.value,
             priceRange: price.input.value,
             address: address.input.value,
+            brokerage: brokerage.input.value,
+            yearsLicensed: years.input.value,
+            recruitNote: recruitNote.input.value,
             consent: box.checked,
             transcript: state.messages,
             pageUrl: location.href,
@@ -356,9 +366,14 @@ export const widgetRuntime = `(function () {
       });
       function sync() {
         var value = intent.input.value;
+        var recruit = value === "recruit";
+        timeline.wrap.hidden = recruit;
         towns.wrap.hidden = value !== "buyer";
         price.wrap.hidden = value !== "buyer";
         address.wrap.hidden = value !== "seller";
+        brokerage.wrap.hidden = !recruit;
+        years.wrap.hidden = !recruit;
+        recruitNote.wrap.hidden = !recruit;
       }
       sync();
       return { card: card, intent: intent.input, sync: sync };

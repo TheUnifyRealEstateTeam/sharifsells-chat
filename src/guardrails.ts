@@ -275,6 +275,12 @@ export function userShowsInterest(message: string): boolean {
   return INTEREST.test(message);
 }
 
+/** "Not sure" right after the coaching, crew, and systems question. */
+export function isUnsureAboutSupport(user: string, priorAssistant: string): boolean {
+  if (!/\bnot sure\b/i.test(user)) return false;
+  return /\bcoaching\b/i.test(priorAssistant) && /\bcrew\b/i.test(priorAssistant) && /\bsystems\b/i.test(priorAssistant);
+}
+
 export function userDeclined(message: string): boolean {
   return DECLINE.test(message);
 }

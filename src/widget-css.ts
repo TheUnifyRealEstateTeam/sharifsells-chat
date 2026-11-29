@@ -174,6 +174,7 @@ export const widgetCss = `
 .lead h3 { margin: 0 0 4px; font-size: 15px !important; font-weight: 700 !important; color: #10283f !important; }
 .lead .help { margin: 0 0 10px; font-size: 14px !important; color: #3e4754 !important; }
 .field { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
+.field[hidden] { display: none !important; }
 .field span, .check span { font-size: 13px !important; font-weight: 650 !important; color: #1e2430 !important; }
 .field input, .field select, .text {
   width: 100%;

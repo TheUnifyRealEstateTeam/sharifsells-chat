@@ -4,6 +4,7 @@ import {
   hardReplacement,
   postProcess,
   shouldOfferLead,
+  isUnsureAboutSupport,
   shapeReply,
   stripEarlyContactAsk,
   userDeclined,
@@ -39,6 +40,26 @@ export async function composeReply(args: {
   const interest = latestInterest(args.messages);
   const declined = !interest && (args.dismissed || latestDecline(args.messages));
   const policy = classifyPolicy(last);
+  const unsure = isUnsureAboutSupport(last, priorAssistant(args.messages));
+
+  if (unsure) {
+    const cleaned = postProcess(REPLIES.supportOverview);
+    return {
+      reply: shapeReply(cleaned.text, {
+        user: userBlob(args.messages),
+        priorAssistant: priorAssistant(args.messages),
+        leadOffer: false,
+        declined,
+      }),
+      source: "policy",
+      fallback: false,
+      leadOffer: false,
+      notes: ["support_overview", ...cleaned.notes],
+      policy: null,
+      interest,
+      declined,
+    };
+  }
 
   if (policy) {
     const policyText = policy.kind === "homeWorth" && interest ? REPLIES.homeWorthHandoff : policy.reply;
