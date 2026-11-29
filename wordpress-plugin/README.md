@@ -39,7 +39,7 @@ On the WordPress site where the plugin is installed, Settings, Unify AI Chat, le
 On the other sites, put this in the global footer. Change the host if the plugin is installed on `theunifyteam.com` instead of `sharifsells.com`.
 
 ```html
-<script src="https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/widget.js" async data-no-minify="1" data-no-optimize="1" nowprocket data-logo-url="https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white.png" data-logo-2x-url="https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white@2x.png"></script>
+<script src="https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/widget.js?v=1.1.0" async data-no-minify="1" data-no-optimize="1" nowprocket data-logo-url="https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white.png" data-logo-2x-url="https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white@2x.png"></script>
 ```
 
 The `nowprocket` attributes keep WP Rocket from delaying the bubble or rewriting the file into a cache path that cannot find the logo. The Settings page prints this line with the correct host.

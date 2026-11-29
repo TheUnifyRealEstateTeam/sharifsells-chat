@@ -3,6 +3,10 @@
  * WordPress hooks: REST API, settings, and the widget script.
  */
 
+if (!defined('UNIFY_CHAT_VERSION')) {
+	define('UNIFY_CHAT_VERSION', '1.1.0');
+}
+
 class Unify_Chat_Plugin {
 	const OPTION_ENQUEUE = 'unify_chat_enqueue';
 
@@ -239,8 +243,21 @@ class Unify_Chat_Plugin {
 		return plugins_url('assets/' . $file, dirname(__DIR__) . '/unify-ai-chat.php');
 	}
 
+	public static function script_version(): string {
+		$path = dirname(__DIR__) . '/assets/widget.js';
+		$mtime = @filemtime($path);
+		if ($mtime === false) {
+			return UNIFY_CHAT_VERSION;
+		}
+		return UNIFY_CHAT_VERSION . '-' . $mtime;
+	}
+
 	public static function embed_snippet(string $src, string $logo, string $logo2x): string {
-		return '<script src="' . $src . '" async data-no-minify="1" data-no-optimize="1" nowprocket data-logo-url="' . $logo . '" data-logo-2x-url="' . $logo2x . '"></script>';
+		$versioned = $src;
+		if (!str_contains($src, 'v=')) {
+			$versioned .= (str_contains($src, '?') ? '&' : '?') . 'v=' . UNIFY_CHAT_VERSION;
+		}
+		return '<script src="' . $versioned . '" async data-no-minify="1" data-no-optimize="1" nowprocket data-logo-url="' . $logo . '" data-logo-2x-url="' . $logo2x . '"></script>';
 	}
 
 	public static function script_tag(string $tag, string $handle, string $src): string {
@@ -264,7 +281,7 @@ class Unify_Chat_Plugin {
 			return;
 		}
 		$src = self::asset_url('widget.js');
-		wp_enqueue_script('unify-ai-chat', $src, array(), '1.0.0', array('in_footer' => true, 'strategy' => 'async'));
+		wp_enqueue_script('unify-ai-chat', $src, array(), self::script_version(), array('in_footer' => true, 'strategy' => 'async'));
 	}
 
 	public static function menu(): void {

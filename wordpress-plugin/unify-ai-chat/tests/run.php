@@ -205,6 +205,11 @@ check(str_contains($snippet, 'data-no-optimize="1"'), 'embed has data-no-optimiz
 check(str_contains($snippet, 'nowprocket'), 'embed has nowprocket');
 check(str_contains($snippet, 'data-logo-url="https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white.png"'), 'embed has data-logo-url');
 check(str_contains($snippet, 'data-logo-2x-url="https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white@2x.png"'), 'embed has data-logo-2x-url');
+check(str_contains($snippet, 'widget.js?v=' . UNIFY_CHAT_VERSION), 'embed cache busts with the plugin version');
+check(UNIFY_CHAT_VERSION === '1.1.0', 'plugin version is 1.1.0');
+$ver = Unify_Chat_Plugin::script_version();
+check(str_starts_with($ver, UNIFY_CHAT_VERSION . '-'), 'enqueued widget version includes the file time');
+check((bool) preg_match('/^1\.1\.0-\d+$/', $ver), 'enqueued version is version plus filemtime');
 $plugin_source = file_get_contents($root . '/includes/class-plugin.php');
 check(is_string($plugin_source) && str_contains($plugin_source, "script_loader_tag") && str_contains($plugin_source, 'data-no-minify="1"') && str_contains($plugin_source, 'nowprocket'), 'enqueued script is marked for WP Rocket');
 
