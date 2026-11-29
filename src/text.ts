@@ -29,6 +29,7 @@ export function cleanupSpacing(text: string): string {
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\s+,/g, ",")
     .replace(/,\s*,+/g, ",")
+    .replace(/,\s*([.!?])/g, "$1")
     .replace(/\s+([.!?])/g, "$1")
     .replace(/([.!?]){2,}/g, "$1")
     .replace(/\(\s+/g, "(")

@@ -52,7 +52,12 @@ export async function composeReply(args: {
       fallback: false,
     });
     return {
-      reply: shapeReply(cleaned.text, { user: last, leadOffer, declined }),
+      reply: shapeReply(cleaned.text, {
+        user: userBlob(args.messages),
+        priorAssistant: priorAssistant(args.messages),
+        leadOffer,
+        declined,
+      }),
       source: "policy",
       fallback: false,
       leadOffer,
@@ -105,7 +110,12 @@ export async function composeReply(args: {
       fallback: false,
     });
     return {
-      reply: shapeReply(cleaned.text, { user: last, leadOffer, declined }),
+      reply: shapeReply(cleaned.text, {
+        user: userBlob(args.messages),
+        priorAssistant: priorAssistant(args.messages),
+        leadOffer,
+        declined,
+      }),
       source: "policy",
       fallback: false,
       leadOffer,
@@ -127,7 +137,12 @@ export async function composeReply(args: {
     fallback: false,
   });
   return {
-    reply: shapeReply(early, { user: last, leadOffer, declined }),
+    reply: shapeReply(early, {
+      user: userBlob(args.messages),
+      priorAssistant: priorAssistant(args.messages),
+      leadOffer,
+      declined,
+    }),
     source: "model",
     fallback: false,
     leadOffer,
@@ -136,6 +151,20 @@ export async function composeReply(args: {
     interest,
     declined,
   };
+}
+
+function userBlob(messages: ChatMessage[]): string {
+  return messages
+    .filter((message) => message.role === "user")
+    .map((message) => message.content)
+    .join("\n");
+}
+
+function priorAssistant(messages: ChatMessage[]): string {
+  return messages
+    .filter((message) => message.role === "assistant")
+    .map((message) => message.content)
+    .join("\n");
 }
 
 function latestInterest(messages: ChatMessage[]): boolean {

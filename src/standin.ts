@@ -26,10 +26,10 @@ const STAY_ON_PROCESS =
   "No number needed. After an accepted offer, attorney review is the usual next step, then inspections and closing. What part of that do you want to unpack?";
 
 const JOIN_OFFER =
-  "Unify Real Estate Team, brokered by eXp Realty, offers coaching and a crew around agents, in general terms. I don't get into pay, splits, or income. Want the day to day picture?";
+  "Agents here get coaching, a crew to lean on, and systems for the day to day. I don't get into pay, splits, or income. Want the day to day picture?";
 
 const DAY_TO_DAY =
-  "Day to day, agents get coaching and a crew around them, in general terms. That is the support at Unify Real Estate Team, brokered by eXp Realty. What part of the day to day do you want to hear about?";
+  "A work day here is coaching when you need it, a crew when a deal gets stuck, and systems that keep the paperwork moving. I don't get into pay or splits. What part of that day do you want to hear about?";
 
 const RECRUIT_INTRO = JOIN_OFFER;
 

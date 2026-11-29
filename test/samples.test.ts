@@ -44,9 +44,15 @@ describe("sample transcripts", () => {
     expect(seller.turns[6].text.toLowerCase()).not.toContain("a week");
     expect(seller.turns.map((turn) => turn.text).join("\n")).not.toMatch(/\$\d/);
 
+    const recruitAnswers = recruit.turns.filter((turn) => turn.speaker === "Assistant").slice(1);
+    expect(recruitAnswers[0].text.toLowerCase()).toContain("coaching");
+    expect(recruitAnswers[0].text.toLowerCase()).toContain("crew");
+    expect(recruitAnswers[0].text.toLowerCase()).toContain("systems");
+    expect(recruitAnswers[0].text.toLowerCase()).not.toContain("in general terms");
+    expect(recruitAnswers[0].text).not.toContain("brokered by eXp Realty");
+    expect(recruitAnswers[1].text.toLowerCase()).toContain("systems");
+    expect(recruitAnswers[1].text).not.toContain("brokered by eXp Realty");
     const recruitText = recruit.turns.map((turn) => turn.text).join("\n");
-    expect(recruitText).toContain("Unify Real Estate Team, brokered by eXp Realty");
-    expect(recruitText.toLowerCase()).toContain("day to day");
     expect(recruitText).not.toMatch(/\d\s?%/);
     const handoff = recruit.turns.filter((turn) => turn.speaker === "Assistant").at(-1)!;
     expect(handoff.text.includes("?")).toBe(false);

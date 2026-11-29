@@ -182,13 +182,13 @@ const BRAND_LINE = "Unify Real Estate Team, brokered by eXp Realty";
 
 export function shapeReply(
   text: string,
-  opts: { user: string; leadOffer: boolean; declined: boolean },
+  opts: { user: string; priorAssistant?: string; leadOffer: boolean; declined: boolean },
 ): string {
   let reply = text;
   if (opts.declined && listsManyCounties(reply)) reply = REPLIES.stayOnTopic;
-  if (asksAboutJoining(opts.user) && !reply.includes(BRAND_LINE)) {
-    reply = `I'm with ${BRAND_LINE}. ${reply}`;
-  }
+  if (/\blicen[sc]ed\b[^.]{0,80}\bcounty\b/i.test(reply)) reply = REPLIES.statewideLicense;
+  if (mentionsUnstatedCommuteTown(opts.user, reply)) reply = REPLIES.askCommute;
+  reply = limitBrandLine(reply, opts.priorAssistant ?? "");
   reply = keepOneQuestion(reply);
   if (opts.leadOffer && HANDOFF_LANGUAGE.test(reply)) {
     const stated = dropQuestions(reply);
@@ -197,8 +197,29 @@ export function shapeReply(
   return capSentences(cleanupSpacing(reply), 3);
 }
 
-function asksAboutJoining(message: string): boolean {
-  return /\b(join(?:ing)?|curious about)\b/i.test(message) && /\b(unify|e\s?xp|team)\b/i.test(message);
+export function limitBrandLine(reply: string, priorAssistant: string): string {
+  const alreadySaid = priorAssistant.includes(BRAND_LINE);
+  let seen = alreadySaid;
+  const next = reply.replaceAll(BRAND_LINE, () => {
+    if (seen) return "the team";
+    seen = true;
+    return BRAND_LINE;
+  });
+  return next.replace(/\bin general terms,?\s*/gi, "").replace(/\bThat is the support at the team\.?\s*/gi, "");
+}
+
+export function mentionsUnstatedCommuteTown(userText: string, reply: string): boolean {
+  const user = userText.toLowerCase();
+  const pattern = /\b(?:commute|commuting|drive|driving|work(?:ing|s)?)\s+(?:to|in|from)\s+([A-Za-z]+)\b/gi;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(reply))) {
+    const rawPlace = match[1];
+    if (rawPlace[0] !== rawPlace[0].toUpperCase()) continue;
+    const place = rawPlace.toLowerCase();
+    if (["home", "town", "work", "there", "here", "towns", "county", "state"].includes(place)) continue;
+    if (!user.includes(place)) return true;
+  }
+  return false;
 }
 
 export type ProcessNotes = string[];

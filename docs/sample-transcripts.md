@@ -58,11 +58,11 @@ The greeting is the widget's own first message. A "Widget" line is the optional 
 
 **Visitor:** I'm a licensed agent in Pennsylvania and I'm curious about joining Unify and eXp. What do you offer?
 
-**Assistant:** Unify Real Estate Team, brokered by eXp Realty, offers coaching and a crew around agents, in general terms. I don't get into pay, splits, or income. Want the day to day picture?
+**Assistant:** Agents here get coaching, a crew to lean on, and systems for the day to day. I don't get into pay, splits, or income. Want the day to day picture?
 
 **Visitor:** How does the team support new agents day to day?
 
-**Assistant:** Day to day, agents get coaching and a crew around them, in general terms. That is the support at Unify Real Estate Team, brokered by eXp Realty. What part of the day to day do you want to hear about?
+**Assistant:** A work day here is coaching when you need it, a crew when a deal gets stuck, and systems that keep the paperwork moving. I don't get into pay or splits. What part of that day do you want to hear about?
 
 **Visitor:** What's the split, and how much can I make?
 

@@ -95,4 +95,8 @@ export const REPLIES = {
     "I won't treat a whole list of counties as the same drive to one town. How long do you want the trip to be?",
   stayOnTopic:
     "No number needed. We can stay on the process you were asking about. What part should we unpack next?",
+  statewideLicense:
+    "A New Jersey real estate license covers the whole state. The team helps buyers and sellers across New Jersey, and is also licensed in Pennsylvania.",
+  askCommute:
+    "If a commute is part of the search, how long do you want the drive to be? I won't pick a town for you.",
 } as const;

@@ -3,7 +3,9 @@ import { COPY, PHONES, REPLIES } from "../src/copy";
 import {
   classifyPolicy,
   hardReplacement,
+  mentionsUnstatedCommuteTown,
   postProcess,
+  shapeReply,
   shouldOfferLead,
   stripEarlyContactAsk,
   userDeclined,
@@ -126,6 +128,48 @@ describe("policy guardrails", () => {
       expect(match?.reply.toLowerCase()).not.toContain("team leader");
     }
     expect(classifyPolicy("What's the split, and how much can I make?")?.kind).toBe("recruitPay");
+  });
+
+  it("says the brokerage name at most once in a conversation", () => {
+    const doubled =
+      "Unify Real Estate Team, brokered by eXp Realty, offers coaching and a crew around agents, in general terms. That is the support at Unify Real Estate Team, brokered by eXp Realty.";
+    const shaped = shapeReply(doubled, {
+      user: "I'm curious about joining the team.",
+      priorAssistant: COPY.greeting,
+      leadOffer: false,
+      declined: false,
+    });
+    expect(shaped).not.toContain("Unify Real Estate Team, brokered by eXp Realty");
+    expect(shaped.toLowerCase()).not.toContain("in general terms");
+    expect(shaped.toLowerCase()).toContain("coaching");
+  });
+
+  it("treats a New Jersey license as statewide", () => {
+    const shaped = shapeReply("The team is licensed to work in Mercer County, among others.", {
+      user: "Do you work in Mercer County?",
+      priorAssistant: COPY.greeting,
+      leadOffer: false,
+      declined: false,
+    });
+    expect(shaped).toBe(REPLIES.statewideLicense);
+    expect(shaped.toLowerCase()).not.toContain("mercer county");
+  });
+
+  it("does not assume a commute town the visitor never named", () => {
+    expect(mentionsUnstatedCommuteTown("We're looking in Hamilton.", "Most buyers there commute to Princeton.")).toBe(
+      true,
+    );
+    expect(
+      mentionsUnstatedCommuteTown("We need a reasonable commute to Princeton.", "How long is the commute to Princeton?"),
+    ).toBe(false);
+    const shaped = shapeReply("Most buyers there commute to Princeton.", {
+      user: "We're looking in Hamilton.",
+      priorAssistant: "",
+      leadOffer: false,
+      declined: false,
+    });
+    expect(shaped).toBe(REPLIES.askCommute);
+    expect(shaped.toLowerCase()).not.toContain("princeton");
   });
 
   it("counts a not ready number as a decline", () => {
