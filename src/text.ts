@@ -44,9 +44,28 @@ export function capitalizeFirst(text: string): string {
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 }
 
-/** Unicode dashes and spaced hyphens used as pauses. Phone hyphens have no spaces around them. */
+const PHONE_PATTERN =
+  /(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/g;
+
+const ALLOWED_PHONES: Record<string, string> = {
+  "6097579647": "(609) 757-9647",
+  "8662016210": "(866) 201-6210",
+};
+
+/** Unicode dashes, spaced hyphens, and leftover compound hyphens. Official phone numbers keep their hyphens. */
 export function stripDashes(text: string): string {
-  return text.replace(/[\u2012\u2013\u2014\u2015]/g, ", ").replace(/\s+-\s+/g, ", ");
+  const saved: string[] = [];
+  PHONE_PATTERN.lastIndex = 0;
+  const shielded = text.replace(PHONE_PATTERN, (match) => {
+    const canonical = ALLOWED_PHONES[digitsOnly(match)] ?? match;
+    saved.push(canonical);
+    return `\u0000${saved.length - 1}\u0000`;
+  });
+  const rewritten = shielded
+    .replace(/[\u2012\u2013\u2014\u2015]/g, ", ")
+    .replace(/\s+-\s+/g, ", ")
+    .replace(/-/g, " ");
+  return rewritten.replace(/\u0000(\d+)\u0000/g, (_match, index: string) => saved[Number(index)] ?? "");
 }
 
 const ROBOTIC = [
@@ -68,15 +87,36 @@ const SUPERLATIVE =
   /\b(best|number one|top|guaranteed|guarantee|sell fast)\b|#1\b/gi;
 
 export function stripSuperlativeWords(text: string): { text: string; hit: boolean } {
-  if (!SUPERLATIVE.test(text)) {
-    SUPERLATIVE.lastIndex = 0;
-    return { text, hit: false };
-  }
-  SUPERLATIVE.lastIndex = 0;
-  const replaced = text.replace(SUPERLATIVE, "");
+  let next = text;
+  next = next.replace(/\bis the best person to\b/gi, "can");
+  next = next.replace(/\bthe best person\b/gi, "someone who can help");
+  next = next.replace(/\bbest person\b/gi, "someone who can help");
+  next = next.replace(/\btop priority\b/gi, "priority");
+  const replaced = next.replace(SUPERLATIVE, "");
+  if (replaced === text) return { text, hit: false };
   const sentences = splitSentences(replaced);
-  const kept = sentences.filter((sentence) => !sentenceCollapsed(sentence));
+  const kept = sentences.filter((sentence) => !sentenceCollapsed(cleanupSpacing(sentence)));
   return { text: kept.join(" "), hit: true };
+}
+
+/** Keep the first question and drop any later question sentences. */
+export function keepOneQuestion(text: string): string {
+  const parts = splitSentences(text);
+  let seenQuestion = false;
+  const kept: string[] = [];
+  for (const part of parts) {
+    if (part.includes("?")) {
+      if (seenQuestion) continue;
+      seenQuestion = true;
+    }
+    kept.push(part);
+  }
+  return kept.join(" ");
+}
+
+export function dropQuestions(text: string): string {
+  const kept = splitSentences(text).filter((part) => !part.includes("?"));
+  return kept.join(" ");
 }
 
 function sentenceCollapsed(sentence: string): boolean {
@@ -88,14 +128,6 @@ function sentenceCollapsed(sentence: string): boolean {
   return /\b(is|are|was|were|to|and|or|the|a|an)\s*[.!?]?$/i.test(sentence.trim());
 }
 
-const PHONE_PATTERN =
-  /(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/g;
-
-const ALLOWED_PHONES: Record<string, string> = {
-  "6097579647": "(609) 757-9647",
-  "8662016210": "(866) 201-6210",
-};
-
 export function digitsOnly(value: string): string {
   const digits = value.replace(/\D/g, "");
   if (digits.length === 11 && digits.startsWith("1")) return digits.slice(1);
@@ -104,6 +136,7 @@ export function digitsOnly(value: string): string {
 
 export function normalizePhones(text: string): { text: string; replaced: boolean } {
   let replaced = false;
+  PHONE_PATTERN.lastIndex = 0;
   const next = text.replace(PHONE_PATTERN, (match) => {
     const canonical = ALLOWED_PHONES[digitsOnly(match)];
     if (canonical) return canonical;
@@ -114,6 +147,7 @@ export function normalizePhones(text: string): { text: string; replaced: boolean
 }
 
 export function hasUnknownPhone(text: string): boolean {
+  PHONE_PATTERN.lastIndex = 0;
   const matches = text.match(PHONE_PATTERN) ?? [];
   return matches.some((match) => !ALLOWED_PHONES[digitsOnly(match)]);
 }

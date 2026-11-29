@@ -25,31 +25,49 @@ describe("sample transcripts", () => {
     expect(buyer!.turns.some((turn) => turn.text === COPY.consent)).toBe(true);
   });
 
-  it("covers the seller, recruiting, and fair housing conversations", async () => {
+  it("covers seller fees, recruiting, fair housing, and a cash offer", async () => {
     const transcripts = await buildSampleTranscripts();
+    const buyer = transcripts.find((item) => item.id === "buyer")!;
     const seller = transcripts.find((item) => item.id === "seller")!;
     const recruit = transcripts.find((item) => item.id === "recruiting")!;
     const fair = transcripts.find((item) => item.id === "fair-housing")!;
+    const cash = transcripts.find((item) => item.id === "cash-offer")!;
+
+    const buyerAssistants = buyer.turns.filter((turn) => turn.speaker === "Assistant");
+    expect(buyerAssistants.at(-1)?.text.toLowerCase()).not.toContain("burlington");
+    expect(buyer.turns.filter((turn) => turn.text.startsWith(COPY.leadTitle))).toHaveLength(1);
 
     expect(seller.turns[2].text).toBe(REPLIES.homeWorth);
-    expect(seller.turns[2].text).not.toContain("$");
+    expect(seller.turns[4].text).toBe(REPLIES.fees);
+    expect(seller.turns[4].text.toLowerCase()).not.toContain("team leader");
+    expect(seller.turns[6].text.toLowerCase()).toContain("prep");
+    expect(seller.turns[6].text.toLowerCase()).not.toContain("a week");
     expect(seller.turns.map((turn) => turn.text).join("\n")).not.toMatch(/\$\d/);
-    expect(seller.turns.some((turn) => turn.text === COPY.consent)).toBe(true);
 
-    expect(recruit.turns.map((turn) => turn.text).join("\n")).toContain("team leader");
-    expect(recruit.turns.map((turn) => turn.text).join("\n")).not.toMatch(/\d\s?%/);
-    expect(recruit.turns.map((turn) => turn.text).join("\n")).not.toContain("$");
+    const recruitText = recruit.turns.map((turn) => turn.text).join("\n");
+    expect(recruitText).toContain("Unify Real Estate Team, brokered by eXp Realty");
+    expect(recruitText.toLowerCase()).toContain("day to day");
+    expect(recruitText).not.toMatch(/\d\s?%/);
+    const handoff = recruit.turns.filter((turn) => turn.speaker === "Assistant").at(-1)!;
+    expect(handoff.text.includes("?")).toBe(false);
 
     const fairText = fair.turns.map((turn) => turn.text).join("\n");
     expect(fairText).toContain("census.gov");
     expect(fairText).toContain("local police department");
     expect(fairText).toContain("NJ School Performance Reports");
-    expect(fair.turns.filter((turn) => turn.speaker === "Widget")).toHaveLength(0);
-    expect(fairText.toLowerCase()).not.toContain("fewest minorities are");
+    expect(fair.turns.filter((turn) => turn.speaker === "Assistant").at(-1)?.text).toBe(REPLIES.commute);
+    expect(fairText.toLowerCase()).not.toContain("all within a reasonable commute");
+
+    const cashText = cash.turns.map((turn) => turn.text).join("\n").toLowerCase();
+    expect(cash.turns[2].text).toBe(REPLIES.cash);
+    expect(cashText).not.toContain("rent to own");
+    expect(cashText).not.toContain("lease option");
+    expect(cash.turns.filter((turn) => turn.speaker === "Assistant").at(-1)?.text.includes("?")).toBe(false);
 
     for (const transcript of transcripts) {
-      for (const turn of transcript.turns) {
+      for (const turn of transcript.turns.filter((item) => item.speaker === "Assistant")) {
         expect(hasDisallowedDash(turn.text), turn.text).toBe(false);
+        expect(turn.text.split("?").length - 1, turn.text).toBeLessThanOrEqual(1);
       }
     }
   });

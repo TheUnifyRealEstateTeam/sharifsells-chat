@@ -18,6 +18,7 @@ import { previewHtml } from "./preview";
 import { SlidingWindowLimiter, clientIp } from "./rate-limit";
 import { nextSession, readSession, signSession } from "./session";
 import type { Bindings } from "./types";
+import { logoResponse } from "./logo";
 import { buildWidgetScript, widgetStyles } from "./widget";
 import type { Model } from "./chat";
 
@@ -43,6 +44,9 @@ export async function route(request: Request, env: Bindings, deps: RouteDeps = {
 
   if (request.method === "GET" && url.pathname === "/widget.js") {
     return script(buildWidgetScript(Boolean(env.FUB_API_KEY)));
+  }
+  if (request.method === "GET" && (url.pathname === "/logo-white.png" || url.pathname === "/logo-white@2x.png")) {
+    return logoResponse(url.pathname.endsWith("@2x.png") ? "2x" : "1x");
   }
   if (request.method === "GET" && url.pathname === "/widget.css") {
     return new Response(widgetStyles(), {

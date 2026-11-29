@@ -4,6 +4,7 @@ import {
   hardReplacement,
   postProcess,
   shouldOfferLead,
+  shapeReply,
   stripEarlyContactAsk,
   userDeclined,
   userShowsInterest,
@@ -42,18 +43,19 @@ export async function composeReply(args: {
   if (policy) {
     const policyText = policy.kind === "homeWorth" && interest ? REPLIES.homeWorthHandoff : policy.reply;
     const cleaned = postProcess(policyText);
+    const leadOffer = shouldOfferLead({
+      userCount,
+      interest,
+      declined,
+      alreadyOffered: args.offered,
+      policy: policy.kind,
+      fallback: false,
+    });
     return {
-      reply: cleaned.text,
+      reply: shapeReply(cleaned.text, { user: last, leadOffer, declined }),
       source: "policy",
       fallback: false,
-      leadOffer: shouldOfferLead({
-        userCount,
-        interest,
-        declined,
-        alreadyOffered: args.offered,
-        policy: policy.kind,
-        fallback: false,
-      }),
+      leadOffer,
       notes: cleaned.notes,
       policy: policy.kind,
       interest,
@@ -94,18 +96,19 @@ export async function composeReply(args: {
   const blocked = hardReplacement(raw);
   if (blocked) {
     const cleaned = postProcess(blocked);
+    const leadOffer = shouldOfferLead({
+      userCount,
+      interest,
+      declined,
+      alreadyOffered: args.offered,
+      policy: null,
+      fallback: false,
+    });
     return {
-      reply: cleaned.text,
+      reply: shapeReply(cleaned.text, { user: last, leadOffer, declined }),
       source: "policy",
       fallback: false,
-      leadOffer: shouldOfferLead({
-        userCount,
-        interest,
-        declined,
-        alreadyOffered: args.offered,
-        policy: null,
-        fallback: false,
-      }),
+      leadOffer,
       notes: ["hard", ...cleaned.notes],
       policy: null,
       interest,
@@ -114,19 +117,20 @@ export async function composeReply(args: {
   }
 
   const cleaned = postProcess(raw);
-  const reply = stripEarlyContactAsk(cleaned.text, { userCount, interest, declined });
+  const early = stripEarlyContactAsk(cleaned.text, { userCount, interest, declined });
+  const leadOffer = shouldOfferLead({
+    userCount,
+    interest,
+    declined,
+    alreadyOffered: args.offered,
+    policy: null,
+    fallback: false,
+  });
   return {
-    reply,
+    reply: shapeReply(early, { user: last, leadOffer, declined }),
     source: "model",
     fallback: false,
-    leadOffer: shouldOfferLead({
-      userCount,
-      interest,
-      declined,
-      alreadyOffered: args.offered,
-      policy: null,
-      fallback: false,
-    }),
+    leadOffer,
     notes: cleaned.notes,
     policy: null,
     interest,

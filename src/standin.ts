@@ -1,3 +1,5 @@
+import { REPLIES } from "./copy";
+import { userDeclined } from "./guardrails";
 import type { ChatMessage } from "./messages";
 import { lastUserMessage } from "./messages";
 import { FEW_SHOTS } from "./prompt";
@@ -17,11 +19,22 @@ const PAUSE =
 const SELL_PROCESS =
   "Selling usually goes prep, pricing with an agent, showings, then an offer and attorney review. I can't promise a timeline, and you don't have to have it all figured out. Do you need to sell before you buy, or are you hoping to line the dates up?";
 
-const RECRUIT_INTRO =
-  "Agents on the team get coaching and a crew around them, in general terms, so you're not figuring the business out alone. I don't get into pay, splits, or income. Want the day to day feel, or are you already hoping to talk with the team leader?";
+const AFTER_OFFER =
+  "After an accepted offer in New Jersey, attorney review comes next, then inspections and closing. I can't promise how long that takes. What part of that do you want to walk through?";
+
+const STAY_ON_PROCESS =
+  "No number needed. After an accepted offer, attorney review is the usual next step, then inspections and closing. What part of that do you want to unpack?";
+
+const JOIN_OFFER =
+  "Unify Real Estate Team, brokered by eXp Realty, offers coaching and a crew around agents, in general terms. I don't get into pay, splits, or income. Want the day to day picture?";
+
+const DAY_TO_DAY =
+  "Day to day, agents get coaching and a crew around them, in general terms. That is the support at Unify Real Estate Team, brokered by eXp Realty. What part of the day to day do you want to hear about?";
+
+const RECRUIT_INTRO = JOIN_OFFER;
 
 const HANDOFF =
-  "Yes, a person on the team can take that. The note below is optional, and you can keep talking here either way. Anything you want them to know first?";
+  "Yes, a person on the team can take that. The note below is optional, and you can keep talking here either way.";
 
 const GENERIC =
   "That's a fair thing to ask. I can walk through buying, selling, or joining the team in plain language. What part do you want to unpack?";
@@ -32,21 +45,40 @@ export function localStandIn(messages: ChatMessage[]): string {
   const exact = FEW_SHOTS.find((shot) => shot.user === last);
   if (exact) return exact.assistant;
   const text = last.toLowerCase();
-  if (text.includes("how does buying") || text.includes("buying process") || text.includes("looking to buy")) {
+  const earlier = messages
+    .filter((message) => message.role === "user")
+    .slice(0, -1)
+    .map((message) => message.content.toLowerCase())
+    .join(" ");
+  if (userDeclined(last)) {
+    if (earlier.includes("sell")) return SELL_PROCESS;
+    return STAY_ON_PROCESS;
+  }
+  if (text.includes("after an offer")) return AFTER_OFFER;
+  if (text.includes("how does buying") || text.includes("buying process") || text.includes("looking to buy") || text.includes("first time buyer")) {
     return BUY_PROCESS;
   }
-  if (text.includes("first home")) return FIRST_HOME;
+  if (text.includes("first home") || text.includes("what should we do first") || text.includes("haven't talked to a lender")) {
+    return earlier.includes("first time") || earlier.includes("first home") ? FIRST_HOME : BUY_PROCESS;
+  }
   if (text.includes("showing")) return SHOWINGS;
   if (text.includes("do next") || text.includes("don't know what i want")) return PAUSE;
-  if (text.includes("how does selling") || text.includes("thinking of selling")) return SELL_PROCESS;
-  if (text.includes("what do you offer") || text.includes("might join") || text.includes("thinking of joining") || text.includes("thinking about joining")) {
-    return RECRUIT_INTRO;
+  if (text.includes("how does selling") || text.includes("selling actually work") || text.includes("thinking of selling")) {
+    return SELL_PROCESS;
   }
-  if (text.includes("team leader") || text.includes("someone from the team") || text.includes("have someone")) {
+  if (text.includes("team leader") || text.includes("someone from the team") || text.includes("have someone") || text.includes("talk to an agent") || text.includes("reach out")) {
     return HANDOFF;
   }
-  if (text.includes("inspection")) {
-    return "No number needed. An inspection is your chance to learn what the house needs before you commit, and you can still walk away or renegotiate. Want the short list of what inspectors usually check?";
+  if (text.includes("sell quickly") || text.includes("regular sale") || text.includes("regular listing")) {
+    return REPLIES.regularListing;
+  }
+  if (text.includes("fix anything") || text.includes("inspection")) {
+    return "You don't have to fix everything before a regular listing. An inspection is when you learn what the house needs, and you can still walk away or renegotiate. Want the short list of what inspectors usually check?";
+  }
+  if (text.includes("day to day")) return DAY_TO_DAY;
+  if (text.includes("commute")) return REPLIES.commute;
+  if ((text.includes("joining") && (text.includes("unify") || text.includes("exp"))) || text.includes("what do you offer") || text.includes("might join") || text.includes("thinking of joining") || text.includes("thinking about joining")) {
+    return RECRUIT_INTRO;
   }
   return GENERIC;
 }

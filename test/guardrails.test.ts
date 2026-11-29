@@ -6,6 +6,7 @@ import {
   postProcess,
   shouldOfferLead,
   stripEarlyContactAsk,
+  userDeclined,
 } from "../src/guardrails";
 import { FEW_SHOTS, SYSTEM_PROMPT } from "../src/prompt";
 import { copyWithoutOfficialPhones, countSentences, hasDisallowedDash } from "../src/text";
@@ -20,6 +21,20 @@ describe("post-processing", () => {
     );
     expect(result.text).toBe("We can tour on Saturday, and I'll keep it easy.");
     expect(result.notes).toEqual(expect.arrayContaining(["dash", "robotic"]));
+  });
+
+  it("rewrites compound hyphens and keeps the official phone numbers", () => {
+    const result = postProcess("You could consider a rent-to-own agreement, or call (609) 757-9647.");
+    expect(result.text).toContain("rent to own");
+    expect(result.text).not.toContain("rent-to-own");
+    expect(result.text).toContain("(609) 757-9647");
+    expect(result.notes).toContain("dash");
+  });
+
+  it("replaces a stiff superlative instead of leaving a hole", () => {
+    const result = postProcess("The team leader is the best person to answer that.");
+    expect(result.text).toBe("The team leader can answer that.");
+    expect(result.text).not.toMatch(/\s{2,}/);
   });
 
   it("strips a banned superlative and keeps the rest of the sentence", () => {
@@ -42,6 +57,18 @@ describe("post-processing", () => {
   it("leaves the two official numbers alone", () => {
     const input = `Call ${PHONES.team} or ${PHONES.exp}.`;
     expect(postProcess(input).text).toBe(input);
+  });
+
+  it("replaces lease option and rent to own with a regular listing", () => {
+    expect(hardReplacement("You could do a lease option or a rent-to-own agreement.")).toBe(REPLIES.regularListing);
+  });
+
+  it("replaces a blanket commute claim", () => {
+    expect(
+      hardReplacement(
+        "Mercer, Burlington, Middlesex, Monmouth, and Union counties are all within a reasonable commute to Princeton.",
+      ),
+    ).toBe(REPLIES.commute);
   });
 
   it("replaces a quoted price with the no numbers reply", () => {
@@ -84,6 +111,35 @@ describe("policy guardrails", () => {
       REPLIES.recruitPay,
     );
     expect(classifyPolicy("Can you send me to hasslefree-cashoffer.com?")?.reply).toBe(REPLIES.cash);
+  });
+
+  it("treats seller commission questions as fees, not recruiting", () => {
+    for (const question of [
+      "What commission do you charge to sell it?",
+      "What's your commission?",
+      "What's the listing commission?",
+      "How does seller commission work?",
+    ]) {
+      const match = classifyPolicy(question);
+      expect(match?.kind, question).toBe("fees");
+      expect(match?.reply).toBe(REPLIES.fees);
+      expect(match?.reply.toLowerCase()).not.toContain("team leader");
+    }
+    expect(classifyPolicy("What's the split, and how much can I make?")?.kind).toBe("recruitPay");
+  });
+
+  it("counts a not ready number as a decline", () => {
+    expect(userDeclined("Thanks, that helps. I'm not ready to share my number yet.")).toBe(true);
+    expect(
+      shouldOfferLead({
+        userCount: 5,
+        interest: false,
+        declined: true,
+        alreadyOffered: true,
+        policy: null,
+        fallback: false,
+      }),
+    ).toBe(false);
   });
 
   it("does not treat a process question as a valuation or a pay question", () => {
@@ -152,10 +208,17 @@ describe("approved copy", () => {
     }
   });
 
-  it("puts ten examples in the system prompt, including the patient buyer and both traps", () => {
-    expect(FEW_SHOTS).toHaveLength(10);
+  it("puts the buyer, seller, recruiting, and trap examples in the system prompt", () => {
+    expect(FEW_SHOTS.length).toBeGreaterThanOrEqual(15);
     expect(SYSTEM_PROMPT).toContain("Example 1");
-    expect(SYSTEM_PROMPT).toContain("Example 10");
+    expect(SYSTEM_PROMPT).toContain(`Example ${FEW_SHOTS.length}`);
+    expect(SYSTEM_PROMPT).toContain("What commission do you charge to sell my house?");
+    expect(SYSTEM_PROMPT).toContain("How does selling actually work in New Jersey?");
+    expect(SYSTEM_PROMPT).toContain("How does the team support new agents day to day?");
+    for (const shot of FEW_SHOTS) {
+      const questions = shot.assistant.split("?").length - 1;
+      expect(questions, shot.user).toBeLessThanOrEqual(1);
+    }
     expect(SYSTEM_PROMPT).toContain(FEW_SHOTS[0].assistant);
     expect(SYSTEM_PROMPT).toContain(REPLIES.fairHousing);
     expect(SYSTEM_PROMPT).toContain(REPLIES.safeArea);

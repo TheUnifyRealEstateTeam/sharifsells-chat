@@ -9,6 +9,7 @@ export const COPY = {
   headerTeam: "Unify Real Estate Team",
   headerBroker: "eXp Realty",
   headerAi: "AI assistant",
+  logoAlt: "Unify Real Estate Team, brokered by eXp Realty",
   greeting:
     "Hey, glad you stopped by. I'm the AI assistant for Unify Real Estate Team, brokered by eXp Realty, and I like helping people get their bearings. Are you buying, selling, or thinking about joining the team?",
   consent:
@@ -66,7 +67,7 @@ export const REPLIES = {
   homeWorth:
     "I hear you, and I still can't put a number on what your home is worth. A local agent can do a free home value review and talk it through with you. What's got you thinking about selling?",
   homeWorthHandoff:
-    "I still can't put a number on the home. A free home value review with an agent is the way to do that, and the note below is optional. What's the timing looking like?",
+    "I still can't put a number on the home. A free home value review with an agent is the way to do that, and the note below is optional.",
   fairHousing:
     "I won't compare towns by who lives there, and fair housing rules mean I don't steer on race, religion, national origin, or any protected characteristic. Official demographics are at census.gov, which is the right source for that. What do you actually want the home to be like?",
   safeArea:
@@ -88,4 +89,10 @@ export const REPLIES = {
     "I don't want to guess with numbers. If this is about what a home is worth, an agent can do a free home value review. What are you trying to figure out?",
   fees:
     "I can't quote fees or commissions. An agent can explain how they're paid on your particular deal. Want the general steps instead?",
+  regularListing:
+    "If you want to sell, a regular listing with an agent is the conversation I can help with. What's going on with the house?",
+  commute:
+    "I won't treat a whole list of counties as the same drive to one town. How long do you want the trip to be?",
+  stayOnTopic:
+    "No number needed. We can stay on the process you were asking about. What part should we unpack next?",
 } as const;

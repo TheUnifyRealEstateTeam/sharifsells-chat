@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { COPY, PHONES, REPLIES } from "../src/copy";
+import { LOGO_WHITE_1X, LOGO_WHITE_2X } from "../src/logo-data";
 import { SlidingWindowLimiter } from "../src/rate-limit";
 import { route } from "../src/route";
 import type { Bindings } from "../src/types";
@@ -31,8 +33,10 @@ describe("widget delivery", () => {
     expect(source).toContain(COPY.consent);
     expect(source).toContain(COPY.footerLegal);
     expect(source).toContain(COPY.footerAi);
-    expect(source).toContain(COPY.headerTeam);
-    expect(source).toContain(COPY.headerBroker);
+    expect(source).toContain(COPY.logoAlt);
+    expect(source).toContain(COPY.headerAi);
+    expect(source).toContain("/logo-white.png");
+    expect(source).toContain("/logo-white@2x.png");
     expect(source).toContain("generate_lead");
     expect(source).toContain("company_website");
     expect(source).not.toContain("mailto:");
@@ -45,6 +49,24 @@ describe("widget delivery", () => {
     expect(off).toContain("lead delivery is configured");
   });
 });
+
+describe("logo", () => {
+  it("serves the 300px lockup and the 600px version", async () => {
+    const one = await route(new Request("https://chat.example/logo-white.png"), env);
+    const two = await route(new Request("https://chat.example/logo-white@2x.png"), env);
+    expect(one.headers.get("Content-Type")).toContain("image/png");
+    expect(two.headers.get("Content-Type")).toContain("image/png");
+    expect(pngSize(new Uint8Array(await one.arrayBuffer()))).toEqual({ width: 300, height: 127 });
+    expect(pngSize(new Uint8Array(await two.arrayBuffer()))).toEqual({ width: 600, height: 255 });
+    expect(Buffer.from(LOGO_WHITE_1X, "base64")).toEqual(readFileSync("assets/logo-white.png"));
+    expect(Buffer.from(LOGO_WHITE_2X, "base64")).toEqual(readFileSync("assets/logo-white@2x.png"));
+  });
+});
+
+function pngSize(bytes: Uint8Array): { width: number; height: number } {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return { width: view.getUint32(16), height: view.getUint32(20) };
+}
 
 describe("chat route", () => {
   it("blocks other origins and cleans a model reply", async () => {

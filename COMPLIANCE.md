@@ -4,13 +4,13 @@ This is the exact visitor facing copy in the widget and the guardrail replies th
 
 ## Widget header
 
-eXp Realty is the larger, heavier line (22px, weight 800, white on navy). Unify Real Estate Team sits beneath it, smaller (13px, weight 600). The footer still carries the full brokerage line.
+The navy header shows the official white Unify and eXp Realty lockup, up to 300px wide. High density screens load a 600px version. The image alt text is:
 
-```
-eXp Realty
-Unify Real Estate Team
-AI assistant
-```
+Unify Real Estate Team, brokered by eXp Realty
+
+Under the logo, in smaller type: `AI assistant`
+
+The footer still carries the full brokerage line.
 
 Launcher name for screen readers: `Open chat with Unify Real Estate Team, brokered by eXp Realty`
 

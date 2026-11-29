@@ -70,22 +70,14 @@ export const widgetCss = `
   align-items: flex-start;
 }
 .brand { flex: 1; min-width: 0; }
-.broker {
-  margin: 0;
-  font-size: 22px !important;
-  font-weight: 800 !important;
-  line-height: 1.15 !important;
-  color: #ffffff !important;
-}
-.team {
-  margin: 2px 0 0;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  line-height: 1.3 !important;
-  color: #ffffff !important;
+.logo {
+  display: block;
+  width: min(300px, 100%);
+  height: auto;
+  max-width: 100%;
 }
 .ai {
-  margin: 2px 0 0;
+  margin: 6px 0 0;
   font-size: 12px !important;
   font-weight: 600 !important;
   line-height: 1.3 !important;

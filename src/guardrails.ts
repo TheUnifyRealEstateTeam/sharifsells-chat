@@ -4,6 +4,8 @@ import {
   capitalizeFirst,
   capSentences,
   cleanupSpacing,
+  dropQuestions,
+  keepOneQuestion,
   normalizePhones,
   splitSentences,
   stripDashes,
@@ -91,8 +93,19 @@ export function classifyPolicy(message: string): PolicyMatch | null {
   return classifyPayQuestion(message);
 }
 
+const SELLER_FEE =
+  /\b(what commission do you charge|commission do you charge|what(?:'s| is) (?:your|the) commission|listing commission|seller commission|how much do you charge|what do you charge|your fees?|buyer agent commission)\b/i;
+
+const RECRUIT_MONEY =
+  /\b(commission splits?|revenue share|what(?:'s| is) the split|how much (?:can|do) i make|cap fee)\b/i;
+
 function classifyPayQuestion(message: string): PolicyMatch | null {
-  const recruiting = /\b(join|joining|recruit|agent|team leader|revenue share)\b/i.test(message);
+  if (SELLER_FEE.test(message) && !RECRUIT_MONEY.test(message)) {
+    return { kind: "fees", reply: REPLIES.fees };
+  }
+  const recruiting = /\b(join|joining|recruit|i'm an agent|i am an agent|team leader|revenue share)\b/i.test(
+    message,
+  );
   if (
     recruiting &&
     /\b(commission|splits?|revenue share|how much (?:can|do) i make|what(?:'s| is) the (?:split|pay)|income|cap fee)\b/i.test(
@@ -101,12 +114,7 @@ function classifyPayQuestion(message: string): PolicyMatch | null {
   ) {
     return { kind: "recruitPay", reply: REPLIES.recruitPay };
   }
-  if (/\b(commission split|revenue share|what(?:'s| is) the split)\b/i.test(message)) {
-    return { kind: "recruitPay", reply: REPLIES.recruitPay };
-  }
-  if (/\b(how much do you charge|what do you charge|your fee|buyer agent commission)\b/i.test(message)) {
-    return { kind: "fees", reply: REPLIES.fees };
-  }
+  if (RECRUIT_MONEY.test(message)) return { kind: "recruitPay", reply: REPLIES.recruitPay };
   return null;
 }
 
@@ -144,9 +152,22 @@ const COMP_LEAK =
 
 const NAMED_PERSON = /\b(sharif|sarah watson|daniel leon)\b/i;
 
+const COUNTIES = ["mercer", "burlington", "middlesex", "monmouth", "union"] as const;
+
+export function claimsBlanketCommute(text: string): boolean {
+  const hits = COUNTIES.filter((county) => new RegExp(`\\b${county}\\b`, "i").test(text)).length;
+  return hits >= 3 && /\b(commute|drive|reasonable)\b/i.test(text);
+}
+
+export function listsManyCounties(text: string): boolean {
+  return COUNTIES.filter((county) => new RegExp(`\\b${county}\\b`, "i").test(text)).length >= 3;
+}
+
 /** Replace a model reply that states a prohibited fact. Returns null when the text can be cleaned instead. */
 export function hardReplacement(text: string): string | null {
   if (/hasslefree-cashoffer\.com|\bcash offers?\b|\bwe buy houses\b/i.test(text)) return REPLIES.cash;
+  if (/\b(lease option|rent[\s-]?to[\s-]?own)\b/i.test(text)) return REPLIES.regularListing;
+  if (claimsBlanketCommute(text)) return REPLIES.commute;
   if (NAMED_PERSON.test(text)) return REPLIES.noName;
   if (hasAffirmativeSteering(text)) return steeringReply(text);
   if (/\brevenue share\s+(?:is|of|at)\s+\$?\d|\bsplit\s+is\s+\d|\b\d+(?:\.\d+)?\s?%/i.test(text)) {
@@ -154,6 +175,30 @@ export function hardReplacement(text: string): string | null {
   }
   if (COMP_LEAK.test(text)) return REPLIES.noNumbers;
   return null;
+}
+
+const HANDOFF_LANGUAGE = /\b(note below|phone or email|hand you off|handoff|take a name)\b/i;
+const BRAND_LINE = "Unify Real Estate Team, brokered by eXp Realty";
+
+export function shapeReply(
+  text: string,
+  opts: { user: string; leadOffer: boolean; declined: boolean },
+): string {
+  let reply = text;
+  if (opts.declined && listsManyCounties(reply)) reply = REPLIES.stayOnTopic;
+  if (asksAboutJoining(opts.user) && !reply.includes(BRAND_LINE)) {
+    reply = `I'm with ${BRAND_LINE}. ${reply}`;
+  }
+  reply = keepOneQuestion(reply);
+  if (opts.leadOffer && HANDOFF_LANGUAGE.test(reply)) {
+    const stated = dropQuestions(reply);
+    reply = stated || "A person on the team can take that from here. The note below is optional.";
+  }
+  return capSentences(cleanupSpacing(reply), 3);
+}
+
+function asksAboutJoining(message: string): boolean {
+  return /\b(join(?:ing)?|curious about)\b/i.test(message) && /\b(unify|e\s?xp|team)\b/i.test(message);
 }
 
 export type ProcessNotes = string[];
@@ -203,7 +248,7 @@ const INTEREST =
   /\b(schedule|call me|text me|reach out|contact me|have someone|home value review|sign me up|ready to talk|walk me through a showing|talk to (?:an agent|someone|the team|a person)|team leader (?:call|contact|reach)|follow up with me)\b/i;
 
 const DECLINE =
-  /\b(no thanks|not now|don'?t (?:call|text|contact|share)|do not (?:call|text|contact|share)|rather not|just browsing|no number|don'?t want to share|keep (?:chatting|asking))\b/i;
+  /\b(no thanks|not now|not ready to share|don'?t (?:call|text|contact|share)|do not (?:call|text|contact|share)|rather not|just browsing|no number|don'?t want to share|keep (?:chatting|asking))\b/i;
 
 export function userShowsInterest(message: string): boolean {
   return INTEREST.test(message);
