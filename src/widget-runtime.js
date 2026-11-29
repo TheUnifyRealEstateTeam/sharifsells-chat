@@ -216,7 +216,7 @@ export const widgetRuntime = `(function () {
         state.busy = false;
         sendBtn.disabled = false;
         status.textContent = "";
-        if (state.open) input.focus();
+        if (state.open && lead.card.hidden) input.focus();
       });
     }
 
@@ -307,6 +307,11 @@ export const widgetRuntime = `(function () {
         state.dismissed = true;
         state.card = false;
         card.hidden = true;
+        input.focus();
+      });
+      card.addEventListener("focusin", function (event) {
+        var target = event.target;
+        if (target && target.scrollIntoView) target.scrollIntoView({ block: "nearest", inline: "nearest" });
       });
       card.addEventListener("submit", function (event) {
         event.preventDefault();

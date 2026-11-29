@@ -128,6 +128,20 @@ describe("policy guardrails", () => {
       expect(match?.reply.toLowerCase()).not.toContain("team leader");
     }
     expect(classifyPolicy("What's the split, and how much can I make?")?.kind).toBe("recruitPay");
+    expect(REPLIES.recruitPay.toLowerCase()).not.toContain("team leader");
+  });
+
+  it("offers the contact card to a recruiting chat on the same turn as a buyer chat", () => {
+    const early = {
+      interest: false,
+      declined: false,
+      alreadyOffered: false,
+      fallback: false,
+    };
+    expect(shouldOfferLead({ ...early, userCount: 3, policy: "recruitPay" })).toBe(false);
+    expect(shouldOfferLead({ ...early, userCount: 3, policy: null })).toBe(false);
+    expect(shouldOfferLead({ ...early, userCount: 4, policy: "recruitPay" })).toBe(true);
+    expect(shouldOfferLead({ ...early, userCount: 4, policy: null })).toBe(true);
   });
 
   it("says the brokerage name at most once in a conversation", () => {

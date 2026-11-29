@@ -37,6 +37,9 @@ describe("widget delivery", () => {
     expect(source).toContain(COPY.headerAi);
     expect(source).toContain("/logo-white.png");
     expect(source).toContain("/logo-white@2x.png");
+    expect(source).toContain("Not now");
+    expect(source).toContain("overscroll-behavior: contain");
+    expect(source).toContain("100dvh");
     expect(source).toContain("generate_lead");
     expect(source).toContain("company_website");
     expect(source).not.toContain("mailto:");

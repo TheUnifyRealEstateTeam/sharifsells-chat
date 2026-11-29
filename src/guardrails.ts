@@ -266,7 +266,7 @@ export function stripEarlyContactAsk(
 }
 
 const INTEREST =
-  /\b(schedule|call me|text me|reach out|contact me|have someone|home value review|sign me up|ready to talk|walk me through a showing|talk to (?:an agent|someone|the team|a person)|team leader (?:call|contact|reach)|follow up with me)\b/i;
+  /\b(schedule|call me|text me|reach out|contact me|have someone|home value review|sign me up|ready to talk|walk me through a showing|talk to (?:an agent|someone|the team|a person)|follow up with me)\b/i;
 
 const DECLINE =
   /\b(no thanks|not now|not ready to share|don'?t (?:call|text|contact|share)|do not (?:call|text|contact|share)|rather not|just browsing|no number|don'?t want to share|keep (?:chatting|asking))\b/i;
@@ -291,7 +291,7 @@ export function shouldOfferLead(opts: {
   if (opts.declined || opts.alreadyOffered) return false;
   if (isQuietPolicy(opts.policy)) return false;
   if (opts.interest) return true;
-  if (opts.policy === "homeWorth" || opts.policy === "recruitPay" || opts.policy === "fees" || opts.policy === "phone") {
+  if (opts.policy === "homeWorth" || opts.policy === "fees" || opts.policy === "phone") {
     return false;
   }
   return opts.userCount >= LIMITS.offerAfterUserMessages;

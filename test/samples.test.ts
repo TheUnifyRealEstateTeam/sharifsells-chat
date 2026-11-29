@@ -5,6 +5,15 @@ import { countSentences, hasDisallowedDash } from "../src/text";
 
 const contactAsk = /\b(your phone|your email|phone or email|share your name)\b/i;
 
+function usersBeforeCard(transcript: { turns: { speaker: string }[] }): number {
+  let count = 0;
+  for (const turn of transcript.turns) {
+    if (turn.speaker === "Widget") return count;
+    if (turn.speaker === "Visitor") count += 1;
+  }
+  return count;
+}
+
 describe("sample transcripts", () => {
   it("lets a buyer ask three questions before any contact ask", async () => {
     const transcripts = await buildSampleTranscripts();
@@ -54,8 +63,9 @@ describe("sample transcripts", () => {
     expect(recruitAnswers[1].text).not.toContain("brokered by eXp Realty");
     const recruitText = recruit.turns.map((turn) => turn.text).join("\n");
     expect(recruitText).not.toMatch(/\d\s?%/);
-    const handoff = recruit.turns.filter((turn) => turn.speaker === "Assistant").at(-1)!;
-    expect(handoff.text.includes("?")).toBe(false);
+    expect(recruitText.toLowerCase()).not.toContain("handoff to the team leader");
+    expect(usersBeforeCard(recruit)).toBe(usersBeforeCard(buyer));
+    expect(usersBeforeCard(buyer)).toBe(4);
 
     const fairText = fair.turns.map((turn) => turn.text).join("\n");
     expect(fairText).toContain("census.gov");

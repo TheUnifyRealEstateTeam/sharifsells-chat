@@ -39,7 +39,8 @@ export const widgetCss = `
 }
 .panel {
   width: min(380px, calc(100vw - 32px));
-  height: min(640px, calc(100dvh - 108px));
+  height: min(640px, calc(100dvh - 96px));
+  max-height: calc(100dvh - 96px);
   margin: 0 0 12px;
   background: #ffffff !important;
   color: #1e2430 !important;
@@ -48,19 +49,22 @@ export const widgetCss = `
   box-shadow: 0 16px 48px rgba(16, 40, 63, 0.2);
   display: flex;
   flex-direction: column;
+  min-height: 0;
   overflow: hidden;
 }
 .panel[hidden], .launcher[hidden], .chips[hidden], .lead[hidden] { display: none !important; }
 .shell.is-wide { width: 100%; height: 100%; align-items: stretch; }
 .shell.is-wide .panel {
   width: 100%;
-  height: auto;
+  height: 100%;
+  max-height: 100%;
   flex: 1;
   min-height: 0;
   margin: 0;
   border-radius: 0;
   border: 0;
 }
+.head, .rule, .status, .chips, .composer, .foot { flex: none; }
 .head {
   background: #10283f !important;
   color: #ffffff !important;
@@ -99,8 +103,13 @@ export const widgetCss = `
   line-height: 1 !important;
 }
 .log {
-  flex: 1;
-  overflow: auto;
+  flex: 1 1 0;
+  min-height: min(168px, 34dvh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding: 14px;
   background: #f7f4ee !important;
   display: flex;
@@ -148,11 +157,19 @@ export const widgetCss = `
   color: #10283f !important;
 }
 .lead {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(220px, 38dvh);
   margin: 0 14px 10px;
   padding: 12px;
   border: 1px solid #e4dccb;
   border-radius: 14px;
   background: #ffffff !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 .lead h3 { margin: 0 0 4px; font-size: 15px !important; font-weight: 700 !important; color: #10283f !important; }
 .lead .help { margin: 0 0 10px; font-size: 14px !important; color: #3e4754 !important; }

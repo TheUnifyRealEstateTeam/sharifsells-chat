@@ -55,7 +55,7 @@ Title: Want a person to pick this up?
 
 Body: Share your name and a phone or email if you'd like the team to follow up. If not, close this and keep asking. I'll still help.
 
-Dismiss: Keep chatting
+Dismiss: Not now
 
 Submit: Send to the team
 

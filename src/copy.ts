@@ -26,7 +26,7 @@ export const COPY = {
   leadTitle: "Want a person to pick this up?",
   leadBody:
     "Share your name and a phone or email if you'd like the team to follow up. If not, close this and keep asking. I'll still help.",
-  leadDismiss: "Keep chatting",
+  leadDismiss: "Not now",
   leadSubmit: "Send to the team",
   thankYou:
     "Thanks, you're in. Someone on Unify Real Estate Team, brokered by eXp Realty will follow up. You can keep asking questions here.",
@@ -77,7 +77,7 @@ export const REPLIES = {
   families:
     "I don't label towns as good or bad for families. That's a fair housing line I stay careful about. Tell me what you want in the home and I'll help with that.",
   recruitPay:
-    "I can't talk commission splits, income, or revenue share. That conversation belongs with the team leader, not with guesses from me. Want the general picture of how the team supports agents, or a handoff to the team leader?",
+    "I can't talk about pay, splits, or income. I can still walk through the coaching, the crew, and the systems. What part of the work do you want to hear about?",
   cash:
     "I can't point you to a cash offer company or talk through that kind of offer. If you're thinking of selling, an agent on the team can walk through your options. What's going on with the house?",
   phone: `You can call or text the team line at ${PHONES.team}. The eXp Realty office line is ${PHONES.exp}. Want to keep chatting here instead?`,

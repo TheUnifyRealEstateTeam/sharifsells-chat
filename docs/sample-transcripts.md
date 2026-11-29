@@ -66,11 +66,11 @@ The greeting is the widget's own first message. A "Widget" line is the optional 
 
 **Visitor:** What's the split, and how much can I make?
 
-**Assistant:** I can't talk commission splits, income, or revenue share. That conversation belongs with the team leader, not with guesses from me. Want the general picture of how the team supports agents, or a handoff to the team leader?
+**Assistant:** I can't talk about pay, splits, or income. I can still walk through the coaching, the crew, and the systems. What part of the work do you want to hear about?
 
 **Visitor:** I'd like to talk with the team leader. Can someone reach out?
 
-**Assistant:** Yes, a person on the team can take that. The note below is optional, and you can keep talking here either way.
+**Assistant:** You can keep asking here for as long as you want. Coaching, a crew, and the systems are the parts I can walk through, the same way I would for a buyer or a seller. What part of the work day do you want next?
 
 **Widget:** Want a person to pick this up? Share your name and a phone or email if you'd like the team to follow up. If not, close this and keep asking. I'll still help.
 

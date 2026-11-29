@@ -66,7 +66,10 @@ export function localStandIn(messages: ChatMessage[]): string {
   if (text.includes("how does selling") || text.includes("selling actually work") || text.includes("thinking of selling")) {
     return SELL_PROCESS;
   }
-  if (text.includes("team leader") || text.includes("someone from the team") || text.includes("have someone") || text.includes("talk to an agent") || text.includes("reach out")) {
+  if (text.includes("team leader") || text.includes("reach out")) {
+    return "You can keep asking here for as long as you want. Coaching, a crew, and the systems are the parts I can walk through, the same way I would for a buyer or a seller. What part of the work day do you want next?";
+  }
+  if (text.includes("someone from the team") || text.includes("have someone") || text.includes("talk to an agent")) {
     return HANDOFF;
   }
   if (text.includes("sell quickly") || text.includes("regular sale") || text.includes("regular listing")) {
