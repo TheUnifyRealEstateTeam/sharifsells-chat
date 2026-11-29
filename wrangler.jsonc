@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sharifsells-chat",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  // Platform rate limits only allow a 10 or 60 second window, per location.
+  // This binding is a one minute burst gate. The 10 minute / 20 post rule
+  // is enforced in src/rate-limit.ts.
+  "ratelimits": [
+    {
+      "name": "IP_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ],
+  "vars": {
+    "AI_MODEL": "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
+    "FUB_SOURCE": "Sharifsells.com AI Chat",
+    "FUB_SOURCE_RECRUITING": "Sharifsells.com AI Chat Recruiting",
+    "FUB_TAG_RECRUIT": "Recruit",
+    "FUB_SYSTEM": "SharifsellsChat",
+    "ALLOWED_ORIGINS": "https://sharifsells.com,https://www.sharifsells.com"
+  },
+  "secrets": {
+    "required": ["FUB_API_KEY"]
+  }
+}

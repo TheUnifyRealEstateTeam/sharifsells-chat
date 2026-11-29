@@ -1,0 +1,4 @@
+# Local only. Wrangler reads .dev.vars and does not upload it.
+# Use any placeholder so the widget can render. Leads will not reach Follow Up Boss
+# until a real key is stored with: npx wrangler secret put FUB_API_KEY
+FUB_API_KEY=local-preview-only

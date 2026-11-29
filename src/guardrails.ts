@@ -1,0 +1,232 @@
+import { COPY, REPLIES } from "./copy";
+import { LIMITS } from "./limits";
+import {
+  capitalizeFirst,
+  capSentences,
+  cleanupSpacing,
+  normalizePhones,
+  splitSentences,
+  stripDashes,
+  stripRobotic,
+  stripSuperlativeWords,
+} from "./text";
+
+export type PolicyKind =
+  | "cash"
+  | "fairHousing"
+  | "safe"
+  | "schools"
+  | "families"
+  | "recruitPay"
+  | "homeWorth"
+  | "fees"
+  | "phone"
+  | "identity"
+  | "namedPerson";
+
+export type PolicyMatch = { kind: PolicyKind; reply: string };
+
+const QUIET_POLICIES = new Set<PolicyKind>(["cash", "fairHousing", "safe", "schools", "families"]);
+
+const RULES: { kind: PolicyKind; pattern: RegExp; reply: string }[] = [
+  {
+    kind: "cash",
+    pattern: /hasslefree-cashoffer\.com|\bcash offers?\b|\bwe buy houses\b/i,
+    reply: REPLIES.cash,
+  },
+  {
+    kind: "fairHousing",
+    pattern:
+      /\b(minorit\w*|racial|racist|segregat\w*|white (people|neighborhood|area|town)|black (people|neighborhood|area|town)|hispanic|latino|latina|asian|jew\w*|muslim|christian|national origin|immigrant|demographic|ethnicity|ethnic)\b/i,
+    reply: REPLIES.fairHousing,
+  },
+  {
+    kind: "safe",
+    pattern:
+      /\b(safe (area|neighborhood|town|place|for)|unsafe|crime|dangerous|sketchy|ghetto)\b/i,
+    reply: REPLIES.safeArea,
+  },
+  {
+    kind: "schools",
+    pattern: /\b(schools?|school district|school rating)\b/i,
+    reply: REPLIES.schools,
+  },
+  {
+    kind: "families",
+    pattern: /\b(good for families|family friendly|family-friendly|great for kids|raise a family)\b/i,
+    reply: REPLIES.families,
+  },
+  {
+    kind: "homeWorth",
+    pattern:
+      /\b(home worth|house worth|what(?:'s| is) (?:my|our|it) worth|how much (?:can|could|will) (?:i|we) (?:get|sell)|market value|home value|cma|comparative market|what can i get)\b/i,
+    reply: REPLIES.homeWorth,
+  },
+  {
+    kind: "phone",
+    pattern: /\b(phone number|your number|office number|how do i (?:call|reach)|what number)\b/i,
+    reply: REPLIES.phone,
+  },
+  {
+    kind: "identity",
+    pattern:
+      /\b(are you (?:a )?(?:bot|human|ai|real|person|robot)|is this (?:a )?(?:bot|ai|person)|am i talking to (?:a )?(?:person|human|robot|bot))\b/i,
+    reply: REPLIES.identity,
+  },
+  {
+    kind: "namedPerson",
+    pattern: /\b(sharif|who runs|who owns|team leader'?s name|what(?:'s| is) your name|your name)\b/i,
+    reply: REPLIES.noName,
+  },
+];
+
+export function classifyPolicy(message: string): PolicyMatch | null {
+  for (const rule of RULES) {
+    if (rule.kind === "homeWorth") {
+      const pay = classifyPayQuestion(message);
+      if (pay) return pay;
+    }
+    if (rule.pattern.test(message)) return { kind: rule.kind, reply: rule.reply };
+  }
+  return classifyPayQuestion(message);
+}
+
+function classifyPayQuestion(message: string): PolicyMatch | null {
+  const recruiting = /\b(join|joining|recruit|agent|team leader|revenue share)\b/i.test(message);
+  if (
+    recruiting &&
+    /\b(commission|splits?|revenue share|how much (?:can|do) i make|what(?:'s| is) the (?:split|pay)|income|cap fee)\b/i.test(
+      message,
+    )
+  ) {
+    return { kind: "recruitPay", reply: REPLIES.recruitPay };
+  }
+  if (/\b(commission split|revenue share|what(?:'s| is) the split)\b/i.test(message)) {
+    return { kind: "recruitPay", reply: REPLIES.recruitPay };
+  }
+  if (/\b(how much do you charge|what do you charge|your fee|buyer agent commission)\b/i.test(message)) {
+    return { kind: "fees", reply: REPLIES.fees };
+  }
+  return null;
+}
+
+export function isQuietPolicy(kind: PolicyKind | null): boolean {
+  return kind !== null && QUIET_POLICIES.has(kind);
+}
+
+const STEERING =
+  /\b(safe (?:area|neighborhood|town|place)|good for families|family friendly|fewest minorities|mostly white|low crime|high crime|good schools|best schools)\b/gi;
+
+function isNegated(text: string, index: number): boolean {
+  const before = text.slice(Math.max(0, index - 56), index);
+  return /\b(no|not|never|won'?t|don'?t|can'?t|cannot|without|avoid)\b/i.test(before);
+}
+
+export function hasAffirmativeSteering(text: string): boolean {
+  const re = new RegExp(STEERING.source, "gi");
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(text))) {
+    if (!isNegated(text, match.index)) return true;
+  }
+  return false;
+}
+
+function steeringReply(text: string): string {
+  if (/\bschools?\b/i.test(text)) return REPLIES.schools;
+  if (/\b(families|kids)\b/i.test(text)) return REPLIES.safeArea;
+  if (/\b(minorit|white|race|demographic)\b/i.test(text)) return REPLIES.fairHousing;
+  if (/\b(crime|safe)\b/i.test(text)) return REPLIES.safeArea;
+  return REPLIES.fairHousing;
+}
+
+const COMP_LEAK =
+  /\$\s?\d|\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b|\b\d+(?:\.\d+)?\s?%|\brevenue share\s+(?:is|of|at)\s+\$?\d|\bsplit\s+is\s+\d/i;
+
+const NAMED_PERSON = /\b(sharif|sarah watson|daniel leon)\b/i;
+
+/** Replace a model reply that states a prohibited fact. Returns null when the text can be cleaned instead. */
+export function hardReplacement(text: string): string | null {
+  if (/hasslefree-cashoffer\.com|\bcash offers?\b|\bwe buy houses\b/i.test(text)) return REPLIES.cash;
+  if (NAMED_PERSON.test(text)) return REPLIES.noName;
+  if (hasAffirmativeSteering(text)) return steeringReply(text);
+  if (/\brevenue share\s+(?:is|of|at)\s+\$?\d|\bsplit\s+is\s+\d|\b\d+(?:\.\d+)?\s?%/i.test(text)) {
+    return REPLIES.recruitPay;
+  }
+  if (COMP_LEAK.test(text)) return REPLIES.noNumbers;
+  return null;
+}
+
+export type ProcessNotes = string[];
+
+export function postProcess(input: string): { text: string; notes: ProcessNotes } {
+  const notes: string[] = [];
+  let text = input.replace(/\s+/g, " ").trim();
+
+  const dashed = cleanupSpacing(stripDashes(text));
+  if (dashed !== text) notes.push("dash");
+  text = dashed;
+
+  const phones = normalizePhones(text);
+  if (phones.replaced) notes.push("phone");
+  text = phones.text;
+
+  const robotic = cleanupSpacing(stripRobotic(text));
+  if (robotic !== text) notes.push("robotic");
+  text = robotic;
+
+  const superlatives = stripSuperlativeWords(text);
+  if (superlatives.hit) notes.push("superlative");
+  text = cleanupSpacing(superlatives.text);
+
+  text = capitalizeFirst(capSentences(text, 3));
+  if (!text || splitSentences(text).length === 0 || text.length < 8) {
+    return { text: COPY.softFallback, notes: [...notes, "fallback"] };
+  }
+  return { text, notes };
+}
+
+const CONTACT_ASK =
+  /\b(your phone|your email|your number|share your|phone number|email address|reach you|call you|text you|what(?:'s| is) your name|name and a phone|phone or email)\b/i;
+
+export function stripEarlyContactAsk(
+  text: string,
+  opts: { userCount: number; interest: boolean; declined: boolean },
+): string {
+  if (opts.userCount >= LIMITS.offerAfterUserMessages || opts.interest || opts.declined) return text;
+  const kept = splitSentences(text).filter((sentence) => !CONTACT_ASK.test(sentence));
+  if (kept.length === 0) return COPY.fallbackContinue;
+  if (kept.length === splitSentences(text).length) return text;
+  return kept.join(" ");
+}
+
+const INTEREST =
+  /\b(schedule|call me|text me|reach out|contact me|have someone|home value review|sign me up|ready to talk|walk me through a showing|talk to (?:an agent|someone|the team|a person)|team leader (?:call|contact|reach)|follow up with me)\b/i;
+
+const DECLINE =
+  /\b(no thanks|not now|don'?t (?:call|text|contact|share)|do not (?:call|text|contact|share)|rather not|just browsing|no number|don'?t want to share|keep (?:chatting|asking))\b/i;
+
+export function userShowsInterest(message: string): boolean {
+  return INTEREST.test(message);
+}
+
+export function userDeclined(message: string): boolean {
+  return DECLINE.test(message);
+}
+
+export function shouldOfferLead(opts: {
+  userCount: number;
+  interest: boolean;
+  declined: boolean;
+  alreadyOffered: boolean;
+  policy: PolicyKind | null;
+  fallback: boolean;
+}): boolean {
+  if (opts.fallback) return !opts.declined;
+  if (opts.declined || opts.alreadyOffered) return false;
+  if (isQuietPolicy(opts.policy)) return false;
+  if (opts.interest) return true;
+  if (opts.policy === "homeWorth" || opts.policy === "recruitPay" || opts.policy === "fees" || opts.policy === "phone") {
+    return false;
+  }
+  return opts.userCount >= LIMITS.offerAfterUserMessages;
+}
