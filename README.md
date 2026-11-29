@@ -4,6 +4,8 @@ AI chat widget for Unify Real Estate Team, brokered by eXp Realty. One Cloudflar
 
 Nothing in this repo has been deployed.
 
+To host the same chat on SiteGround WordPress, with no DNS change, use the plugin in [wordpress-plugin/README.md](wordpress-plugin/README.md). The Worker code stays in this repo.
+
 ## What the visitor gets
 
 A floating bubble at the bottom right. It works on desktop and mobile, uses a shadow DOM so the Astra and Elementor theme cannot restyle it, and does not load until the browser is idle. The assistant is clearly the team's AI. It answers buying, selling, and recruiting questions before it ever asks for a name or a phone. A short form is the fallback when Workers AI is unavailable.
