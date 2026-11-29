@@ -99,7 +99,10 @@ async function runScript(lines: string[]): Promise<TranscriptTurn[]> {
     if (result.leadOffer && !offered) {
       offered = true;
       turns.push({ speaker: "Widget", text: `${COPY.leadTitle} ${COPY.leadBody}` });
-      turns.push({ speaker: "Widget", text: COPY.consent });
+      turns.push({
+        speaker: "Widget",
+        text: `${COPY.consent}Privacy Policy (${COPY.privacyPolicyUrl}).`,
+      });
     }
   }
   return turns;

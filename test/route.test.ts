@@ -31,6 +31,12 @@ describe("widget delivery", () => {
     expect(source).toContain("attachShadow");
     expect(source).toContain(COPY.greeting);
     expect(source).toContain(COPY.consent);
+    expect(source).toContain(COPY.consentCheck);
+    expect(source).toContain(COPY.privacyPolicyUrl);
+    expect(source).toContain('privacy.target = "_blank"');
+    expect(source).toContain('privacy.rel = "noopener noreferrer"');
+    expect(source).toContain("box.checked = false");
+    expect(source).toContain("Privacy Policy");
     expect(source).toContain(COPY.footerLegal);
     expect(source).toContain(COPY.footerAi);
     expect(source).toContain(COPY.logoAlt);

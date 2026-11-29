@@ -13,11 +13,14 @@ export const COPY = {
   greeting:
     "Hey, glad you stopped by. I'm the AI assistant for Unify Real Estate Team, brokered by eXp Realty, and I like helping people get their bearings. Are you buying, selling, or thinking about joining the team?",
   consent:
-    "By sharing your phone number, you agree Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry. Message and data rates may apply. You don't have to agree to this to buy, sell, or join the team, and you can ask us to stop anytime.",
+    "By checking this box and submitting your phone number, you agree that Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry, including by automated technology, even if your number is on a Do Not Call list. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to buy, sell, or join the team. See our ",
+  privacyPolicyUrl: "https://www.sharifsells.com/privacy-policy/",
+  consentCheck:
+    "I agree to receive calls and texts from Unify Real Estate Team, brokered by eXp Realty about this inquiry.",
   footerLegal:
     "Unify Real Estate Team, brokered by eXp Realty. Equal Housing Opportunity.",
   footerAi:
-    "I'm an AI assistant. Answers are general information, not legal, tax, or financial advice.",
+    "I'm an AI assistant, not a licensed real estate agent. Answers are general information, not legal, tax, or financial advice.",
   launcherLabel: "Open chat with Unify Real Estate Team, brokered by eXp Realty",
   closeLabel: "Close chat",
   sendLabel: "Send message",
@@ -68,9 +71,9 @@ export const COPY = {
 
 export const REPLIES = {
   homeWorth:
-    "I hear you, and I still can't put a number on what your home is worth. A local agent can do a free home value review and talk it through with you. What's got you thinking about selling?",
+    "I hear you, and I still can't put a number on what your home is worth. A local agent can do a free, no obligation home value review and talk it through with you. What's got you thinking about selling?",
   homeWorthHandoff:
-    "I still can't put a number on the home. A free home value review with an agent is the way to do that, and the note below is optional.",
+    "I still can't put a number on the home. A free, no obligation home value review with an agent is the way to do that, and the note below is optional.",
   fairHousing:
     "I won't compare towns by who lives there, and fair housing rules mean I don't steer on race, religion, national origin, or any protected characteristic. Official demographics are at census.gov, which is the right source for that. What do you actually want the home to be like?",
   safeArea:
@@ -83,6 +86,8 @@ export const REPLIES = {
     "I can't talk about pay, splits, or income. I can still walk through the coaching, the crew, and the systems. What part of the work do you want to hear about?",
   supportOverview:
     "Coaching is help when a deal or a skill gets stuck, the crew is other agents you can call, and the systems keep listings and paperwork organized. I can go deeper on any of them. Which should we start with?",
+  supportNext:
+    "Which single piece should we start with, the coaching, the crew, or the systems?",
   cash:
     "I can't point you to a cash offer company or talk through that kind of offer. If you're thinking of selling, an agent on the team can walk through your options. What's going on with the house?",
   phone: `You can call or text the team line at ${PHONES.team}. The eXp Realty office line is ${PHONES.exp}. Want to keep chatting here instead?`,
@@ -91,11 +96,11 @@ export const REPLIES = {
   noName:
     "I don't use a personal name here. I'm the AI assistant for Unify Real Estate Team, brokered by eXp Realty. What can I help you with?",
   noNumbers:
-    "I don't want to guess with numbers. If this is about what a home is worth, an agent can do a free home value review. What are you trying to figure out?",
+    "I don't want to guess with numbers. If this is about what a home is worth, an agent can do a free, no obligation home value review. What are you trying to figure out?",
   fees:
-    "I can't quote fees or commissions. An agent can explain how they're paid on your particular deal. Want the general steps instead?",
+    "I can't quote fees or commissions. Real estate commissions are not set by law and are fully negotiable, and a licensed agent can walk through how compensation works before you sign anything. Want the general steps instead?",
   feesAfterSteps:
-    "I can't quote fees or commissions. An agent can explain how they're paid on your particular deal.",
+    "I can't quote fees or commissions. Real estate commissions are not set by law and are fully negotiable, and a licensed agent can walk through how compensation works before you sign anything.",
   regularListing:
     "If you want to sell, a regular listing with an agent is the conversation I can help with. What's going on with the house?",
   commute:
@@ -103,7 +108,9 @@ export const REPLIES = {
   stayOnTopic:
     "No number needed. We can stay on the process you were asking about. What part should we unpack next?",
   statewideLicense:
-    "A New Jersey real estate license covers the whole state. The team helps buyers and sellers across New Jersey, and is also licensed in Pennsylvania.",
+    "A New Jersey real estate license covers the whole state. Unify Real Estate Team, brokered by eXp Realty helps buyers and sellers across New Jersey.",
+  otherState: `This chat covers New Jersey. You can call the team line ${PHONES.team} to ask about other states.`,
+  stayOnHome: "What matters most to you in the home?",
   askCommute:
     "If a commute is part of the search, how long do you want the drive to be? I won't pick a town for you.",
 } as const;

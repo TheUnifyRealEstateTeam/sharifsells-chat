@@ -7,6 +7,7 @@ import {
   shouldOfferLead,
   isUnsureAboutSupport,
   shapeReply,
+  unsureSupportReply,
   stripEarlyContactAsk,
   userDeclined,
   userShowsInterest,
@@ -44,7 +45,7 @@ export async function composeReply(args: {
   const unsure = isUnsureAboutSupport(last, priorAssistant(args.messages));
 
   if (unsure) {
-    const cleaned = postProcess(REPLIES.supportOverview);
+    const cleaned = postProcess(unsureSupportReply(lastAssistant(args.messages)));
     return {
       reply: shapeReply(cleaned.text, {
         user: userBlob(args.messages),
@@ -192,6 +193,11 @@ function priorAssistant(messages: ChatMessage[]): string {
     .filter((message) => message.role === "assistant")
     .map((message) => message.content)
     .join("\n");
+}
+
+function lastAssistant(messages: ChatMessage[]): string {
+  const assistants = messages.filter((message) => message.role === "assistant");
+  return assistants.at(-1)?.content ?? "";
 }
 
 function latestInterest(messages: ChatMessage[]): boolean {

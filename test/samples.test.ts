@@ -31,7 +31,11 @@ describe("sample transcripts", () => {
     const thirdAnswerAt = buyer!.turns.indexOf(assistants[2]);
     expect(cardAt).toBeGreaterThan(thirdAnswerAt);
     expect(buyer!.turns[cardAt].text).toContain(COPY.leadTitle);
-    expect(buyer!.turns.some((turn) => turn.text === COPY.consent)).toBe(true);
+    expect(
+      buyer!.turns.some(
+        (turn) => turn.text.startsWith(COPY.consent) && turn.text.includes(COPY.privacyPolicyUrl),
+      ),
+    ).toBe(true);
   });
 
   it("covers seller fees, recruiting, fair housing, and a cash offer", async () => {

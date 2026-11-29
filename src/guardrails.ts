@@ -24,7 +24,8 @@ export type PolicyKind =
   | "fees"
   | "phone"
   | "identity"
-  | "namedPerson";
+  | "namedPerson"
+  | "otherState";
 
 export type PolicyMatch = { kind: PolicyKind; reply: string };
 
@@ -90,7 +91,25 @@ export function classifyPolicy(message: string): PolicyMatch | null {
     }
     if (rule.pattern.test(message)) return { kind: rule.kind, reply: rule.reply };
   }
-  return classifyPayQuestion(message);
+  const pay = classifyPayQuestion(message);
+  if (pay) return pay;
+  if (asksAboutOtherState(message)) return { kind: "otherState", reply: REPLIES.otherState };
+  return null;
+}
+
+const OTHER_STATE_PLACE = "(?:pennsylvania|bucks county|\\bpa\\b)";
+
+/** Coverage questions about Pennsylvania or another state. A joining note that merely names where the agent is licensed is not one. */
+export function asksAboutOtherState(message: string): boolean {
+  const asking = new RegExp(
+    `\\b(?:do you|are you|can you|could you|will you)\\b[^.?]{0,80}\\b${OTHER_STATE_PLACE}\\b|\\b(?:work|serve|cover|operate|licensed|license|buy(?:ing)?|sell(?:ing)?|homes?|houses?|market|listings?)\\b[^.?]{0,40}\\b${OTHER_STATE_PLACE}\\b|\\b${OTHER_STATE_PLACE}\\b[^.?]{0,40}\\b(?:homes?|houses?|market|listings?|area|license|licensed|coverage|operate|operating|service)\\b`,
+    "i",
+  );
+  if (!asking.test(message)) return false;
+  const joining = /\b(?:join\w*|recruit\w*)\b/i.test(message);
+  const shopping = /\b(?:buy|sell|home|house|market|listing)\b/i.test(message);
+  if (joining && !shopping) return false;
+  return true;
 }
 
 const SELLER_FEE =
@@ -174,6 +193,13 @@ export function hardReplacement(text: string): string | null {
     return REPLIES.recruitPay;
   }
   if (COMP_LEAK.test(text)) return REPLIES.noNumbers;
+  if (
+    /\b(?:licensed|work(?:s|ing)?|serv(?:e|es|ing)|operat(?:e|es|ing)|help(?:s|ing)?)\b[^.]{0,48}\b(?:pennsylvania|bucks county|\bpa\b)\b/i.test(
+      text,
+    )
+  ) {
+    return REPLIES.otherState;
+  }
   return null;
 }
 
@@ -185,17 +211,20 @@ export function shapeReply(
   opts: { user: string; priorAssistant?: string; leadOffer: boolean; declined: boolean },
 ): string {
   let reply = text;
+  const countyLicense = /\blicen[sc]ed\b[^.]{0,80}\bcounty\b/i.test(reply);
   if (opts.declined && listsManyCounties(reply)) reply = REPLIES.stayOnTopic;
-  if (/\blicen[sc]ed\b[^.]{0,80}\bcounty\b/i.test(reply)) reply = REPLIES.statewideLicense;
-  if (mentionsUnstatedCommuteTown(opts.user, reply)) reply = REPLIES.askCommute;
+  if (mentionsUnstatedCommuteTown(opts.user, reply) && visitorMentionedCommute(opts.user)) reply = REPLIES.askCommute;
   reply = limitBrandLine(reply, opts.priorAssistant ?? "");
   reply = dropUnaskedPay(reply, opts.user);
   reply = dropRepeatedSteps(reply, opts.priorAssistant ?? "");
+  reply = dropPromo(reply);
+  reply = dropUnaskedCommute(reply, opts.user);
   reply = keepOneQuestion(reply);
   if (opts.leadOffer && HANDOFF_LANGUAGE.test(reply)) {
     const stated = dropQuestions(reply);
     reply = stated || "A person on the team can take that from here. The note below is optional.";
   }
+  if (countyLicense) reply = REPLIES.statewideLicense;
   return capSentences(cleanupSpacing(reply), 3);
 }
 
@@ -251,6 +280,33 @@ export function dropRepeatedSteps(reply: string, priorAssistant: string): string
   if (withoutOffer.length === parts.length) return reply;
   if (withoutOffer.length === 0) return "What part of that process do you want to unpack?";
   return withoutOffer.join(" ");
+}
+
+const PROMO =
+  /\b(?:great|perfect|amazing|wonderful|ideal)\s+(?:spot|area|location|town|place|neighborhood)\b|\byou(?:'ll| will) love\b|\bhot market\b|\bprime location\b/i;
+
+const COMMUTE_SENTENCE =
+  /\b(?:commute|commuting|drive to work|how long (?:do you want|is|would) (?:the |your )?(?:drive|trip|commute))\b/i;
+
+export function visitorMentionedCommute(userText: string): boolean {
+  return /\b(?:commute|commuting|drive to work)\b/i.test(userText);
+}
+
+export function dropPromo(reply: string): string {
+  const parts = splitSentences(reply);
+  const kept = parts.filter((sentence) => !PROMO.test(sentence));
+  if (kept.length === parts.length) return reply;
+  if (kept.length === 0) return REPLIES.stayOnHome;
+  return kept.join(" ");
+}
+
+export function dropUnaskedCommute(reply: string, userText: string): string {
+  if (visitorMentionedCommute(userText)) return reply;
+  const parts = splitSentences(reply);
+  const kept = parts.filter((sentence) => !COMMUTE_SENTENCE.test(sentence));
+  if (kept.length === parts.length) return reply;
+  if (kept.length === 0) return REPLIES.stayOnHome;
+  return kept.join(" ");
 }
 
 export function mentionsUnstatedCommuteTown(userText: string, reply: string): boolean {
@@ -324,6 +380,12 @@ export function userShowsInterest(message: string): boolean {
 export function isUnsureAboutSupport(user: string, priorAssistant: string): boolean {
   if (!/\bnot sure\b/i.test(user)) return false;
   return /\bcoaching\b/i.test(priorAssistant) && /\bcrew\b/i.test(priorAssistant) && /\bsystems\b/i.test(priorAssistant);
+}
+
+/** A second "Not sure" in a row asks which piece to start with, instead of repeating the overview. */
+export function unsureSupportReply(lastAssistant: string): string {
+  if (lastAssistant.includes("Coaching is help when a deal or a skill gets stuck")) return REPLIES.supportNext;
+  return REPLIES.supportOverview;
 }
 
 export function userDeclined(message: string): boolean {

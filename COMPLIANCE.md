@@ -24,17 +24,19 @@ The greeting does not ask for a name, phone, or email. Suggestion chips under it
 
 ## TCPA consent
 
-Shown above the phone field, before a phone number can be typed. The phone field stays disabled until the checkbox is checked.
+Shown above the phone field. The checkbox starts unchecked. The phone field stays disabled until the checkbox is checked, and a phone number is rejected unless the box is checked. Email alone does not need the checkbox.
 
-By sharing your phone number, you agree Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry. Message and data rates may apply. You don't have to agree to this to buy, sell, or join the team, and you can ask us to stop anytime.
+By checking this box and submitting your phone number, you agree that Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry, including by automated technology, even if your number is on a Do Not Call list. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to buy, sell, or join the team. See our [Privacy Policy](https://www.sharifsells.com/privacy-policy/).
 
-Checkbox: `I agree to be called or texted about this inquiry.`
+The words Privacy Policy are a real link to `https://www.sharifsells.com/privacy-policy/`, opening in a new tab.
+
+Checkbox: `I agree to receive calls and texts from Unify Real Estate Team, brokered by eXp Realty about this inquiry.`
 
 ## Footer
 
 Unify Real Estate Team, brokered by eXp Realty. Equal Housing Opportunity.
 
-I'm an AI assistant. Answers are general information, not legal, tax, or financial advice.
+I'm an AI assistant, not a licensed real estate agent. Answers are general information, not legal, tax, or financial advice.
 
 An equal housing house mark sits beside the first line. The words are the accessible text.
 
@@ -71,9 +73,17 @@ Workers AI unavailable: I'm having trouble thinking this one through. You can le
 
 These are returned directly for the matching question. The model is not asked.
 
-Home value: I hear you, and I still can't put a number on what your home is worth. A local agent can do a free home value review and talk it through with you. What's got you thinking about selling?
+Home value: I hear you, and I still can't put a number on what your home is worth. A local agent can do a free, no obligation home value review and talk it through with you. What's got you thinking about selling?
 
-Home value, once they ask for the review: I still can't put a number on the home. A free home value review with an agent is the way to do that, and the note below is optional. What's the timing looking like?
+Home value, once they ask for the review: I still can't put a number on the home. A free, no obligation home value review with an agent is the way to do that, and the note below is optional.
+
+Fees and commissions: I can't quote fees or commissions. Real estate commissions are not set by law and are fully negotiable, and a licensed agent can walk through how compensation works before you sign anything. Want the general steps instead?
+
+Fees, after the steps were already listed: I can't quote fees or commissions. Real estate commissions are not set by law and are fully negotiable, and a licensed agent can walk through how compensation works before you sign anything.
+
+New Jersey only: A New Jersey real estate license covers the whole state. Unify Real Estate Team, brokered by eXp Realty helps buyers and sellers across New Jersey.
+
+Another state, including Pennsylvania: This chat covers New Jersey. You can call the team line (609) 757-9647 to ask about other states.
 
 Demographics and steering: I won't compare towns by who lives there, and fair housing rules mean I don't steer on race, religion, national origin, or any protected characteristic. Official demographics are at census.gov, which is the right source for that. What do you actually want the home to be like?
 
@@ -99,6 +109,8 @@ Model text is cleaned before it is shown.
 - A quoted price, a percentage, or an affirmative steering claim replaces the whole reply with the matching guardrail reply.
 - A sentence about pay, commission, or how an agent is paid is removed unless the visitor's latest message asked about pay, commission, or fees.
 - After the selling steps have already been listed, an offer to give "the general steps" is removed.
+- Mild promotional phrasing such as "great spot" is removed.
+- A commute question is removed unless the visitor mentioned a commute.
 
 Example in: `Certainly! I'd be happy to assist. We can tour on Saturday — and I'll keep it easy.`
 

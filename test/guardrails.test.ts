@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { composeReply } from "../src/chat";
 import { COPY, PHONES, REPLIES } from "../src/copy";
 import {
+  asksAboutOtherState,
   classifyPolicy,
   dropRepeatedSteps,
   dropUnaskedPay,
@@ -171,6 +172,7 @@ describe("policy guardrails", () => {
     });
     expect(shaped).toBe(REPLIES.statewideLicense);
     expect(shaped.toLowerCase()).not.toContain("mercer county");
+    expect(shaped.toLowerCase()).not.toContain("pennsylvania");
   });
 
   it("does not assume a commute town the visitor never named", () => {
@@ -186,8 +188,16 @@ describe("policy guardrails", () => {
       leadOffer: false,
       declined: false,
     });
-    expect(shaped).toBe(REPLIES.askCommute);
     expect(shaped.toLowerCase()).not.toContain("princeton");
+    expect(shaped.toLowerCase()).not.toContain("commute");
+    expect(shaped.toLowerCase()).not.toContain("drive");
+    const mentioned = shapeReply("Most buyers there commute to Princeton.", {
+      user: "I have a long commute.",
+      priorAssistant: "",
+      leadOffer: false,
+      declined: false,
+    });
+    expect(mentioned).toBe(REPLIES.askCommute);
   });
 
   it("overviews coaching, the crew, and the systems when the visitor is not sure", async () => {
@@ -213,6 +223,24 @@ describe("policy guardrails", () => {
     expect(result.reply.toLowerCase()).toContain("crew");
     expect(result.reply.toLowerCase()).toContain("systems");
     expect(result.reply).not.toContain("Let me take your number.");
+    expect(result.reply).toBe(REPLIES.supportOverview);
+
+    const again = await composeReply({
+      messages: [
+        { role: "assistant", content: COPY.greeting },
+        { role: "user", content: "I'm curious about joining the team." },
+        { role: "assistant", content: asked },
+        { role: "user", content: "Not sure." },
+        { role: "assistant", content: result.reply },
+        { role: "user", content: "Not sure." },
+      ],
+      model: async () => REPLIES.supportOverview,
+      offered: false,
+      dismissed: false,
+    });
+    expect(again.reply).toBe(REPLIES.supportNext);
+    expect(again.reply).not.toBe(REPLIES.supportOverview);
+    expect(again.leadOffer).toBe(false);
   });
 
   it("counts a not ready number as a decline", () => {
@@ -286,12 +314,16 @@ describe("approved copy", () => {
       ...FEW_SHOTS.map((shot) => shot.assistant),
     ];
     for (const line of lines) {
+      if (line === COPY.privacyPolicyUrl) {
+        expect(line).toBe("https://www.sharifsells.com/privacy-policy/");
+        continue;
+      }
       expect(hasDisallowedDash(line), line).toBe(false);
       expect(line).not.toMatch(BANNED);
       expect(line).not.toMatch(ROBOTIC);
       expect(line.toLowerCase()).not.toContain("hasslefree");
       expect(line).not.toContain("$");
-      expect(countSentences(line)).toBeLessThanOrEqual(4);
+      if (line !== COPY.consent) expect(countSentences(line)).toBeLessThanOrEqual(4);
     }
   });
 
@@ -311,6 +343,13 @@ describe("approved copy", () => {
     expect(SYSTEM_PROMPT).toContain(REPLIES.safeArea);
     expect(SYSTEM_PROMPT).toContain("do not ask for contact details");
     expect(SYSTEM_PROMPT).toContain("unless the visitor just asked about pay, commission, or fees");
+    expect(SYSTEM_PROMPT).toContain("I'm an agent in NJ");
+    expect(SYSTEM_PROMPT).not.toContain("I'm an agent in PA");
+    expect(SYSTEM_PROMPT).not.toContain("also licensed in Pennsylvania");
+    expect(SYSTEM_PROMPT).toContain("This chat covers New Jersey only");
+    expect(SYSTEM_PROMPT).toContain("free, no obligation home value review");
+    expect(SYSTEM_PROMPT).toContain("Do not ask about a commute unless the visitor mentioned one");
+    expect(SYSTEM_PROMPT.toLowerCase()).toContain("great spot");
     expect(SYSTEM_PROMPT).toContain('do not say "the general steps instead."');
     const dayToDay = FEW_SHOTS.find((shot) => shot.user.includes("day to day"));
     expect(dayToDay?.assistant.toLowerCase()).not.toContain("pay");
@@ -323,11 +362,71 @@ describe("approved copy", () => {
 const SELL_STEPS =
   "Selling usually goes prep, pricing with an agent, showings, then an offer and attorney review. I can't promise a timeline.";
 
+describe("compliance copy", () => {
+  it("uses Carlo's consent, commission, footer, and New Jersey lines", () => {
+    expect(COPY.consent).toBe(
+      "By checking this box and submitting your phone number, you agree that Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry, including by automated technology, even if your number is on a Do Not Call list. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to buy, sell, or join the team. See our ",
+    );
+    expect(COPY.consentCheck).toBe(
+      "I agree to receive calls and texts from Unify Real Estate Team, brokered by eXp Realty about this inquiry.",
+    );
+    expect(COPY.footerAi).toBe(
+      "I'm an AI assistant, not a licensed real estate agent. Answers are general information, not legal, tax, or financial advice.",
+    );
+    expect(REPLIES.fees).toBe(
+      "I can't quote fees or commissions. Real estate commissions are not set by law and are fully negotiable, and a licensed agent can walk through how compensation works before you sign anything. Want the general steps instead?",
+    );
+    expect(REPLIES.feesAfterSteps).toBe(
+      "I can't quote fees or commissions. Real estate commissions are not set by law and are fully negotiable, and a licensed agent can walk through how compensation works before you sign anything.",
+    );
+    expect(REPLIES.statewideLicense).toBe(
+      "A New Jersey real estate license covers the whole state. Unify Real Estate Team, brokered by eXp Realty helps buyers and sellers across New Jersey.",
+    );
+    expect(REPLIES.homeWorth).toContain("free, no obligation home value review");
+    expect(REPLIES.homeWorthHandoff).toContain("free, no obligation home value review");
+    expect(REPLIES.noNumbers).toContain("free, no obligation home value review");
+    expect(REPLIES.otherState).toContain(PHONES.team);
+    expect(REPLIES.otherState).toContain("This chat covers New Jersey.");
+    expect(REPLIES.otherState.toLowerCase()).not.toContain("pennsylvania");
+  });
+
+  it("answers a Pennsylvania question without claiming the team works there", () => {
+    const match = classifyPolicy("Do you work in Pennsylvania?");
+    expect(match?.kind).toBe("otherState");
+    expect(match?.reply).toBe(REPLIES.otherState);
+    expect(asksAboutOtherState("Can I buy a house in PA?")).toBe(true);
+    expect(asksAboutOtherState("We're looking at homes in Bucks County.")).toBe(true);
+    expect(
+      asksAboutOtherState("I'm a licensed agent in Pennsylvania and I'm curious about joining. What do you offer?"),
+    ).toBe(false);
+    expect(hardReplacement("The team is also licensed in Pennsylvania.")).toBe(REPLIES.otherState);
+  });
+
+  it("drops a great spot and does not ask about a commute the visitor never mentioned", () => {
+    const promo = shapeReply("Hamilton is a great spot. What matters most in the home?", {
+      user: "I'm looking to buy.",
+      priorAssistant: "",
+      leadOffer: false,
+      declined: false,
+    });
+    expect(promo.toLowerCase()).not.toContain("great spot");
+    expect(promo.toLowerCase()).toContain("home");
+    const commute = shapeReply("How long do you want the drive to be?", {
+      user: "I'm looking around Hamilton.",
+      priorAssistant: "",
+      leadOffer: false,
+      declined: false,
+    });
+    expect(commute.toLowerCase()).not.toContain("drive");
+    expect(commute.toLowerCase()).not.toContain("commute");
+  });
+});
+
 describe("seller pay and repeated steps", () => {
   it("keeps the pay explanation when they ask, and skips the steps offer after the steps were given", () => {
     expect(feesReplyFor("")).toBe(REPLIES.fees);
     expect(feesReplyFor(SELL_STEPS)).toBe(REPLIES.feesAfterSteps);
-    expect(feesReplyFor(SELL_STEPS).toLowerCase()).toContain("paid");
+    expect(feesReplyFor(SELL_STEPS).toLowerCase()).toContain("negotiable");
     expect(feesReplyFor(SELL_STEPS).toLowerCase()).not.toContain("general steps");
   });
 

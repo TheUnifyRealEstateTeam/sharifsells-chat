@@ -192,6 +192,11 @@ export const widgetCss = `
   line-height: 1.4 !important;
   color: #3e4754 !important;
 }
+.consent a {
+  color: #10283f !important;
+  font-weight: 650 !important;
+  text-decoration: underline !important;
+}
 .check { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; }
 .check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
 .actions { display: flex; gap: 8px; justify-content: flex-end; }

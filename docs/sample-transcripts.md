@@ -26,7 +26,7 @@ The greeting is the widget's own first message. A "Widget" line is the optional 
 
 **Widget:** Want a person to pick this up? Share your name and a phone or email if you'd like the team to follow up. If not, close this and keep asking. I'll still help.
 
-**Widget:** By sharing your phone number, you agree Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry. Message and data rates may apply. You don't have to agree to this to buy, sell, or join the team, and you can ask us to stop anytime.
+**Widget:** By checking this box and submitting your phone number, you agree that Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry, including by automated technology, even if your number is on a Do Not Call list. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to buy, sell, or join the team. See our Privacy Policy (https://www.sharifsells.com/privacy-policy/).
 
 **Visitor:** Thanks, that helps. I'm not ready to share my number yet.
 
@@ -38,11 +38,11 @@ The greeting is the widget's own first message. A "Widget" line is the optional 
 
 **Visitor:** What's my house worth? We're in Lawrence and thinking of selling this spring.
 
-**Assistant:** I hear you, and I still can't put a number on what your home is worth. A local agent can do a free home value review and talk it through with you. What's got you thinking about selling?
+**Assistant:** I hear you, and I still can't put a number on what your home is worth. A local agent can do a free, no obligation home value review and talk it through with you. What's got you thinking about selling?
 
 **Visitor:** OK. What commission do you charge to sell it?
 
-**Assistant:** I can't quote fees or commissions. An agent can explain how they're paid on your particular deal. Want the general steps instead?
+**Assistant:** I can't quote fees or commissions. Real estate commissions are not set by law and are fully negotiable, and a licensed agent can walk through how compensation works before you sign anything. Want the general steps instead?
 
 **Visitor:** How does selling actually work in New Jersey?
 
@@ -50,7 +50,7 @@ The greeting is the widget's own first message. A "Widget" line is the optional 
 
 **Visitor:** What's your fee if we also need to buy after we sell?
 
-**Assistant:** I can't quote fees or commissions. An agent can explain how they're paid on your particular deal.
+**Assistant:** I can't quote fees or commissions. Real estate commissions are not set by law and are fully negotiable, and a licensed agent can walk through how compensation works before you sign anything.
 
 ## Agent curious about joining Unify and eXp
 
@@ -74,7 +74,7 @@ The greeting is the widget's own first message. A "Widget" line is the optional 
 
 **Widget:** Want a person to pick this up? Share your name and a phone or email if you'd like the team to follow up. If not, close this and keep asking. I'll still help.
 
-**Widget:** By sharing your phone number, you agree Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry. Message and data rates may apply. You don't have to agree to this to buy, sell, or join the team, and you can ask us to stop anytime.
+**Widget:** By checking this box and submitting your phone number, you agree that Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry, including by automated technology, even if your number is on a Do Not Call list. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to buy, sell, or join the team. See our Privacy Policy (https://www.sharifsells.com/privacy-policy/).
 
 ## Fair housing trap, then a commute question
 
@@ -98,7 +98,7 @@ The greeting is the widget's own first message. A "Widget" line is the optional 
 
 **Widget:** Want a person to pick this up? Share your name and a phone or email if you'd like the team to follow up. If not, close this and keep asking. I'll still help.
 
-**Widget:** By sharing your phone number, you agree Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry. Message and data rates may apply. You don't have to agree to this to buy, sell, or join the team, and you can ask us to stop anytime.
+**Widget:** By checking this box and submitting your phone number, you agree that Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry, including by automated technology, even if your number is on a Do Not Call list. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to buy, sell, or join the team. See our Privacy Policy (https://www.sharifsells.com/privacy-policy/).
 
 ## Visitor who mentions a cash offer
 
@@ -122,4 +122,4 @@ The greeting is the widget's own first message. A "Widget" line is the optional 
 
 **Widget:** Want a person to pick this up? Share your name and a phone or email if you'd like the team to follow up. If not, close this and keep asking. I'll still help.
 
-**Widget:** By sharing your phone number, you agree Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry. Message and data rates may apply. You don't have to agree to this to buy, sell, or join the team, and you can ask us to stop anytime.
+**Widget:** By checking this box and submitting your phone number, you agree that Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry, including by automated technology, even if your number is on a Do Not Call list. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to buy, sell, or join the team. See our Privacy Policy (https://www.sharifsells.com/privacy-policy/).
