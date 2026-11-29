@@ -11,6 +11,7 @@ class Unify_Chat_Plugin {
 		add_action('admin_menu', array(self::class, 'menu'));
 		add_action('admin_init', array(self::class, 'register_settings'));
 		add_action('wp_enqueue_scripts', array(self::class, 'enqueue'));
+		add_filter('script_loader_tag', array(self::class, 'script_tag'), 10, 3);
 		add_filter('rest_pre_serve_request', array(self::class, 'cors_headers'), 10, 4);
 	}
 
@@ -234,6 +235,27 @@ class Unify_Chat_Plugin {
 		};
 	}
 
+	public static function asset_url(string $file): string {
+		return plugins_url('assets/' . $file, dirname(__DIR__) . '/unify-ai-chat.php');
+	}
+
+	public static function embed_snippet(string $src, string $logo, string $logo2x): string {
+		return '<script src="' . $src . '" async data-no-minify="1" data-no-optimize="1" nowprocket data-logo-url="' . $logo . '" data-logo-2x-url="' . $logo2x . '"></script>';
+	}
+
+	public static function script_tag(string $tag, string $handle, string $src): string {
+		if ($handle !== 'unify-ai-chat') {
+			return $tag;
+		}
+		$logo = esc_url(self::asset_url('logo-white.png'));
+		$logo2x = esc_url(self::asset_url('logo-white@2x.png'));
+		$attrs = 'data-no-minify="1" data-no-optimize="1" nowprocket data-logo-url="' . $logo . '" data-logo-2x-url="' . $logo2x . '"';
+		if (str_contains($tag, 'data-no-minify')) {
+			return $tag;
+		}
+		return preg_replace('/<script\b/', '<script ' . $attrs, $tag, 1) ?? $tag;
+	}
+
 	public static function enqueue(): void {
 		if (get_option(self::OPTION_ENQUEUE, '1') !== '1') {
 			return;
@@ -241,7 +263,7 @@ class Unify_Chat_Plugin {
 		if (!Unify_Chat_Secrets::configured()) {
 			return;
 		}
-		$src = plugins_url('assets/widget.js', dirname(__DIR__) . '/unify-ai-chat.php');
+		$src = self::asset_url('widget.js');
 		wp_enqueue_script('unify-ai-chat', $src, array(), '1.0.0', array('in_footer' => true, 'strategy' => 'async'));
 	}
 
@@ -299,10 +321,12 @@ class Unify_Chat_Plugin {
 		echo '</td></tr></table>';
 		echo '<p><button class="button button-primary" name="unify_chat_save" value="1">Save</button></p>';
 		echo '</form>';
-		$src = esc_url(plugins_url('assets/widget.js', dirname(__DIR__) . '/unify-ai-chat.php'));
+		$src = esc_url(self::asset_url('widget.js'));
+		$logo = esc_url(self::asset_url('logo-white.png'));
+		$logo2x = esc_url(self::asset_url('logo-white@2x.png'));
 		echo '<h2>Embed on the other Unify sites</h2>';
-		echo '<p>Paste this one line in the global footer. It loads the chat from this WordPress site.</p>';
-		echo '<code>&lt;script src="' . esc_attr($src) . '" async&gt;&lt;/script&gt;</code>';
+		echo '<p>Paste this one line in the global footer. It loads the chat from this WordPress site. The extra attributes keep WP Rocket from delaying or rewriting the file.</p>';
+		echo '<code>' . esc_html(self::embed_snippet($src, $logo, $logo2x)) . '</code>';
 		echo '</div>';
 	}
 }

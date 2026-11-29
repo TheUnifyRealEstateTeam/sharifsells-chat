@@ -44,7 +44,18 @@ describe("widget delivery", () => {
     expect(source).toContain(COPY.headerAi);
     expect(source).toContain("logo-white.png");
     expect(source).toContain("logo-white@2x.png");
-    expect(source).toContain('new URL("./" + file, scriptSrc)');
+    expect(source).toContain('new URL("./" + file, stripRocketCache(scriptSrc))');
+    expect(source).toContain("dataset.logoUrl");
+    expect(source).toContain("dataset.logo2xUrl");
+    expect(source).toContain("wp-content\\/cache\\/min");
+    expect(source).toContain("#121215");
+    expect(source).toContain("#D5B362");
+    expect(source).toContain("#C8A657");
+    expect(source).toContain("#9C793B");
+    expect(source).toContain("#FAF8F4");
+    expect(source).toContain("#E8E3D9");
+    expect(source).toContain("#1A1A1D");
+    expect(source).not.toContain("#10283f");
     expect(source).not.toContain('origin + "/logo-white.png"');
     const embedded = "https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/widget.js";
     expect(new URL("./logo-white.png", embedded).href).toBe(

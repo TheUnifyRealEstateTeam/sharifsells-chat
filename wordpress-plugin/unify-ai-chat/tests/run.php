@@ -16,6 +16,7 @@ require $root . '/includes/class-cors.php';
 require $root . '/includes/class-rate-limit.php';
 require $root . '/includes/class-session.php';
 require $root . '/includes/class-secrets.php';
+require $root . '/includes/class-plugin.php';
 
 $failures = 0;
 $passed = 0;
@@ -194,6 +195,19 @@ check($encrypted !== '' && $encrypted !== 'fub-test-key', 'key is encrypted');
 check(Unify_Chat_Secrets::decrypt($encrypted) === 'fub-test-key', 'key decrypts');
 check(!str_contains(json_encode(array('configured' => Unify_Chat_Secrets::configured())) ?: '', 'fub-test-key'), 'health payload has no key');
 
+$snippet = Unify_Chat_Plugin::embed_snippet(
+	'https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/widget.js',
+	'https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white.png',
+	'https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white@2x.png'
+);
+check(str_contains($snippet, 'data-no-minify="1"'), 'embed has data-no-minify');
+check(str_contains($snippet, 'data-no-optimize="1"'), 'embed has data-no-optimize');
+check(str_contains($snippet, 'nowprocket'), 'embed has nowprocket');
+check(str_contains($snippet, 'data-logo-url="https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white.png"'), 'embed has data-logo-url');
+check(str_contains($snippet, 'data-logo-2x-url="https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white@2x.png"'), 'embed has data-logo-2x-url');
+$plugin_source = file_get_contents($root . '/includes/class-plugin.php');
+check(is_string($plugin_source) && str_contains($plugin_source, "script_loader_tag") && str_contains($plugin_source, 'data-no-minify="1"') && str_contains($plugin_source, 'nowprocket'), 'enqueued script is marked for WP Rocket');
+
 $widget = $root . '/assets/widget.js';
 if (is_readable($widget)) {
 	$source = file_get_contents($widget);
@@ -203,7 +217,12 @@ if (is_readable($widget)) {
 	check(str_contains($source, Unify_Chat_Copy::PRIVACY_URL), 'widget privacy link');
 	check(str_contains($source, '/wp-json/unify-chat/v1/chat'), 'widget chat endpoint');
 	check(str_contains($source, '/wp-json/unify-chat/v1/lead'), 'widget lead endpoint');
-	check(str_contains($source, 'new URL("./" + file, scriptSrc)'), 'logo resolves from the widget script URL');
+	check(str_contains($source, 'new URL("./" + file, stripRocketCache(scriptSrc))'), 'logo resolves from the widget script URL');
+	check(str_contains($source, 'dataset.logoUrl'), 'widget prefers data-logo-url');
+	check(str_contains($source, 'dataset.logo2xUrl'), 'widget prefers data-logo-2x-url');
+	check(str_contains($source, 'wp-content\/cache\/min'), 'widget strips a WP Rocket cache path');
+	check(str_contains($source, '#121215') && str_contains($source, '#D5B362') && str_contains($source, '#C8A657'), 'black and gold theme tokens');
+	check(!str_contains($source, '#10283f'), 'navy launcher color is gone');
 	check(!str_contains($source, 'origin + "/logo-white.png"'), 'logo is not loaded from the site root');
 	check(!str_contains($source, 'origin + "/wp-json/unify-chat/v1/logo"'), 'logo is not loaded from the REST logo route');
 	$script = 'https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/widget.js';

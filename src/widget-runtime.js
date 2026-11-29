@@ -4,7 +4,8 @@ export const widgetRuntime = `(function () {
   var COPY = __COPY_JSON__;
   var CSS = __CSS_JSON__;
   var startedAt = Date.now();
-  var scriptSrc = widgetScriptSrc();
+  var scriptEl = widgetScriptEl();
+  var scriptSrc = scriptEl && scriptEl.src ? scriptEl.src : location.href;
   var origin = widgetOrigin(scriptSrc);
 
     function privacyPolicyHref() {
@@ -15,22 +16,27 @@ export const widgetRuntime = `(function () {
       return COPY.privacyPolicyUrl;
     }
 
-    function widgetScriptSrc() {
+    function widgetScriptEl() {
     var current = document.currentScript;
-    if (current && current.src) return current.src;
+    if (current && (current.src || (current.dataset && current.dataset.logoUrl))) return current;
     var nodes = document.getElementsByTagName("script");
     for (var i = nodes.length - 1; i >= 0; i--) {
-      if (nodes[i].src && nodes[i].src.indexOf("widget.js") !== -1) return nodes[i].src;
+      if (nodes[i].src && nodes[i].src.indexOf("widget.js") !== -1) return nodes[i];
     }
-    return location.href;
+    return current || null;
+  }
+
+    function stripRocketCache(src) {
+    return String(src).replace(/\\/wp-content\\/cache\\/min\\/\\d+/g, "");
   }
 
     function widgetOrigin(src) {
     try { return new URL(src).origin; } catch (error) { return location.origin; }
   }
 
-    function logoUrl(file) {
-    try { return new URL("./" + file, scriptSrc).toString(); } catch (error) { return file; }
+    function logoUrl(file, explicit) {
+    if (explicit) return explicit;
+    try { return new URL("./" + file, stripRocketCache(scriptSrc)).toString(); } catch (error) { return file; }
   }
 
   function start() {
@@ -66,8 +72,10 @@ export const widgetRuntime = `(function () {
     logo.width = 300;
     logo.height = 127;
     logo.decoding = "async";
-    logo.src = logoUrl("logo-white.png");
-    logo.srcset = logoUrl("logo-white.png") + " 1x, " + logoUrl("logo-white@2x.png") + " 2x";
+    var dataLogo = scriptEl && scriptEl.dataset ? scriptEl.dataset.logoUrl : "";
+    var dataLogo2 = scriptEl && scriptEl.dataset ? scriptEl.dataset.logo2xUrl : "";
+    logo.src = logoUrl("logo-white.png", dataLogo);
+    logo.srcset = logoUrl("logo-white.png", dataLogo) + " 1x, " + logoUrl("logo-white@2x.png", dataLogo2) + " 2x";
     var ai = el("p", "ai");
     ai.textContent = COPY.headerAi;
     brand.append(logo, ai);
