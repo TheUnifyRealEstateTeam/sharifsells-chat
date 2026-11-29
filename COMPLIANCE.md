@@ -4,12 +4,11 @@ This is the exact visitor facing copy in the widget and the guardrail replies th
 
 ## Widget header
 
-Both names use the same size and weight (16px, weight 700, white on navy). The connecting line is smaller and does not shrink eXp Realty.
+eXp Realty is the larger, heavier line (22px, weight 800, white on navy). Unify Real Estate Team sits beneath it, smaller (13px, weight 600). The footer still carries the full brokerage line.
 
 ```
-Unify Real Estate Team
-brokered by
 eXp Realty
+Unify Real Estate Team
 AI assistant
 ```
 
@@ -19,7 +18,7 @@ Close button name: `Close chat`
 
 ## Greeting
 
-Hey there. I'm the AI assistant for Unify Real Estate Team, brokered by eXp Realty. Are you buying, selling, or thinking about joining the team?
+Hey, glad you stopped by. I'm the AI assistant for Unify Real Estate Team, brokered by eXp Realty, and I like helping people get their bearings. Are you buying, selling, or thinking about joining the team?
 
 The greeting does not ask for a name, phone, or email. Suggestion chips under it are: `I'm looking to buy`, `I'm thinking of selling`, `I might join the team`.
 

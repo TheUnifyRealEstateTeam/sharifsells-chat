@@ -70,16 +70,23 @@ export const widgetCss = `
   align-items: flex-start;
 }
 .brand { flex: 1; min-width: 0; }
-.team, .broker {
+.broker {
   margin: 0;
-  font-size: 16px !important;
-  font-weight: 700 !important;
-  line-height: 1.25 !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
   color: #ffffff !important;
 }
-.relation, .ai {
-  margin: 1px 0 0;
+.team {
+  margin: 2px 0 0;
   font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  color: #ffffff !important;
+}
+.ai {
+  margin: 2px 0 0;
+  font-size: 12px !important;
   font-weight: 600 !important;
   line-height: 1.3 !important;
   color: #ffffff !important;

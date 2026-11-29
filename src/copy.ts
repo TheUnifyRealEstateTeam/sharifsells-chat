@@ -8,10 +8,9 @@ export const PHONES = {
 export const COPY = {
   headerTeam: "Unify Real Estate Team",
   headerBroker: "eXp Realty",
-  headerRelation: "brokered by",
   headerAi: "AI assistant",
   greeting:
-    "Hey there. I'm the AI assistant for Unify Real Estate Team, brokered by eXp Realty. Are you buying, selling, or thinking about joining the team?",
+    "Hey, glad you stopped by. I'm the AI assistant for Unify Real Estate Team, brokered by eXp Realty, and I like helping people get their bearings. Are you buying, selling, or thinking about joining the team?",
   consent:
     "By sharing your phone number, you agree Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry. Message and data rates may apply. You don't have to agree to this to buy, sell, or join the team, and you can ask us to stop anytime.",
   footerLegal:
