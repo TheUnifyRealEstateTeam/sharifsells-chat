@@ -1,0 +1,19 @@
+{
+  "name": "sharifsells-chat",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "typecheck": "wrangler types && tsc --noEmit",
+    "types": "wrangler types",
+    "transcripts": "esbuild scripts/build-transcripts.ts --bundle --platform=node --format=esm --outfile=/tmp/sharifsells-transcripts.mjs && node /tmp/sharifsells-transcripts.mjs",
+    "check": "wrangler check"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
+  }
+}
