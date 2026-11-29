@@ -33,13 +33,13 @@ export const COPY = {
   leadSubmit: "Send to the team",
   thankYou:
     "Thanks, you're in. Someone on Unify Real Estate Team, brokered by eXp Realty will follow up. You can keep asking questions here.",
-  leadFailed: `Thanks for trusting us with that. We couldn't send it through just now. Call or text the team line ${PHONES.team}.`,
-  aiDown: `I'm having trouble thinking this one through. You can leave a note for the team in the form, or call or text ${PHONES.team}.`,
-  unconfigured: `This chat isn't available right now. Call or text the team line ${PHONES.team}.`,
+  leadFailed: `Thanks for trusting us with that. We couldn't send it through just now. Call or text the team line ${PHONES.team} or the eXp Realty office at ${PHONES.exp}.`,
+  aiDown: `I'm having trouble thinking this one through. You can leave a note for the team in the form, or call or text ${PHONES.team} or the eXp Realty office at ${PHONES.exp}.`,
+  unconfigured: `This chat isn't available right now. Call or text the team line ${PHONES.team} or the eXp Realty office at ${PHONES.exp}.`,
   tooFast: "Give it one more moment, then send it again.",
   tooMany:
-    `We've covered a lot in this chat. Call or text the team line ${PHONES.team} and a person can keep going with you.`,
-  rateLimited: `You're sending notes a little fast. Wait a few minutes and try again, or call or text the team line ${PHONES.team}.`,
+    `We've covered a lot in this chat. Call or text the team line ${PHONES.team} or the eXp Realty office at ${PHONES.exp} and a person can keep going with you.`,
+  rateLimited: `You're sending notes a little fast. Wait a few minutes and try again, or call or text the team line ${PHONES.team} or the eXp Realty office at ${PHONES.exp}.`,
   originBlocked: "This chat is only available on sharifsells.com.",
   messageTooLong: "That note is a little long. Try it in 500 characters or less.",
   fallbackContinue: "We can keep this in the chat. What part do you want to dig into?",
@@ -109,7 +109,7 @@ export const REPLIES = {
     "No number needed. We can stay on the process you were asking about. What part should we unpack next?",
   statewideLicense:
     "A New Jersey real estate license covers the whole state. Unify Real Estate Team, brokered by eXp Realty helps buyers and sellers across New Jersey.",
-  otherState: `This chat covers New Jersey. You can call the team line ${PHONES.team} to ask about other states.`,
+  otherState: `This chat covers New Jersey. You can call the team line at ${PHONES.team} or the eXp Realty office at ${PHONES.exp} to ask about other states.`,
   stayOnHome: "What matters most to you in the home?",
   askCommute:
     "If a commute is part of the search, how long do you want the drive to be? I won't pick a town for you.",

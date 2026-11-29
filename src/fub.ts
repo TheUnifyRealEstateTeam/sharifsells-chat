@@ -185,4 +185,4 @@ export async function postFubEvent(
   }
 }
 
-export const FUB_FAILURE_VISITOR_LINE = `Call or text the team line ${PHONES.team}.`;
+export const FUB_FAILURE_VISITOR_LINE = `Call or text the team line ${PHONES.team} or the eXp Realty office at ${PHONES.exp}.`;

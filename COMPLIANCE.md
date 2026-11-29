@@ -47,7 +47,7 @@ The assistant may give only these:
 - Team line: (609) 757-9647
 - eXp Realty office: (866) 201-6210
 
-Any other number in a model reply is replaced with the team line.
+Any other number in a model reply is replaced with the team line and the eXp Realty office number. The team line is never shown without the office number.
 
 ## Optional contact card
 
@@ -65,9 +65,9 @@ Submit: Send to the team
 
 Success: Thanks, you're in. Someone on Unify Real Estate Team, brokered by eXp Realty will follow up. You can keep asking questions here.
 
-Follow Up Boss failure: Thanks for trusting us with that. We couldn't send it through just now. Call or text the team line (609) 757-9647.
+Follow Up Boss failure: Thanks for trusting us with that. We couldn't send it through just now. Call or text the team line (609) 757-9647 or the eXp Realty office at (866) 201-6210.
 
-Workers AI unavailable: I'm having trouble thinking this one through. You can leave a note for the team in the form, or call or text (609) 757-9647.
+Workers AI unavailable: I'm having trouble thinking this one through. You can leave a note for the team in the form, or call or text (609) 757-9647 or the eXp Realty office at (866) 201-6210.
 
 ## Guardrail replies
 
@@ -83,7 +83,7 @@ Fees, after the steps were already listed: I can't quote fees or commissions. Re
 
 New Jersey only: A New Jersey real estate license covers the whole state. Unify Real Estate Team, brokered by eXp Realty helps buyers and sellers across New Jersey.
 
-Another state, including Pennsylvania: This chat covers New Jersey. You can call the team line (609) 757-9647 to ask about other states.
+Another state, including Pennsylvania: This chat covers New Jersey. You can call the team line at (609) 757-9647 or the eXp Realty office at (866) 201-6210 to ask about other states.
 
 Demographics and steering: I won't compare towns by who lives there, and fair housing rules mean I don't steer on race, religion, national origin, or any protected characteristic. Official demographics are at census.gov, which is the right source for that. What do you actually want the home to be like?
 

@@ -44,7 +44,7 @@ export function previewHtml(): string {
   </style>
 </head>
 <body>
-  <div class="top"><span>Preview shell</span><span>Team line (609) 757-9647</span></div>
+  <div class="top"><span>Preview shell</span><span>Team line (609) 757-9647 or the eXp Realty office at (866) 201-6210</span></div>
   <header class="site ast-primary-header">
     <div class="logo">Unify Real Estate Team<small>brokered by eXp Realty</small></div>
     <nav aria-label="Primary">

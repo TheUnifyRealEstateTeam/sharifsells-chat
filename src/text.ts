@@ -1,4 +1,12 @@
+import { PHONES } from "./copy";
+
 const SENTENCE_SPLIT = /(?<=[.!?])\s+/;
+
+/** N.J.A.C. 11:5-6.1: a team number is never shown without the brokerage office number. */
+export function pairOfficePhone(text: string): string {
+  if (!text.includes(PHONES.team) || text.includes(PHONES.exp)) return text;
+  return text.replaceAll(PHONES.team, `${PHONES.team} or the eXp Realty office at ${PHONES.exp}`);
+}
 
 export function splitSentences(text: string): string[] {
   return text
@@ -142,9 +150,9 @@ export function normalizePhones(text: string): { text: string; replaced: boolean
     const canonical = ALLOWED_PHONES[digitsOnly(match)];
     if (canonical) return canonical;
     replaced = true;
-    return "(609) 757-9647";
+    return PHONES.team;
   });
-  return { text: next, replaced };
+  return { text: pairOfficePhone(next), replaced };
 }
 
 export function hasUnknownPhone(text: string): boolean {

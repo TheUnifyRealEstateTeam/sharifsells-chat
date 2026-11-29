@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { composeReply } from "../src/chat";
 import { COPY, PHONES, REPLIES } from "../src/copy";
+import { FUB_FAILURE_VISITOR_LINE } from "../src/fub";
 import {
   asksAboutOtherState,
   classifyPolicy,
@@ -35,6 +36,7 @@ describe("post-processing", () => {
     expect(result.text).toContain("rent to own");
     expect(result.text).not.toContain("rent-to-own");
     expect(result.text).toContain("(609) 757-9647");
+    expect(result.text).toContain(PHONES.exp);
     expect(result.notes).toContain("dash");
   });
 
@@ -57,7 +59,7 @@ describe("post-processing", () => {
 
   it("replaces an unknown phone with the team line", () => {
     const result = postProcess("Call (555) 201-9988 for a tour.");
-    expect(result.text).toBe(`Call ${PHONES.team} for a tour.`);
+    expect(result.text).toBe(`Call ${PHONES.team} or the eXp Realty office at ${PHONES.exp} for a tour.`);
     expect(result.notes).toContain("phone");
   });
 
@@ -385,9 +387,26 @@ describe("compliance copy", () => {
     expect(REPLIES.homeWorth).toContain("free, no obligation home value review");
     expect(REPLIES.homeWorthHandoff).toContain("free, no obligation home value review");
     expect(REPLIES.noNumbers).toContain("free, no obligation home value review");
-    expect(REPLIES.otherState).toContain(PHONES.team);
-    expect(REPLIES.otherState).toContain("This chat covers New Jersey.");
-    expect(REPLIES.otherState.toLowerCase()).not.toContain("pennsylvania");
+    expect(REPLIES.otherState).toBe(
+      `This chat covers New Jersey. You can call the team line at ${PHONES.team} or the eXp Realty office at ${PHONES.exp} to ask about other states.`,
+    );
+  });
+
+  it("shows the eXp Realty office number next to every team number", () => {
+    const lines = [
+      ...Object.values(COPY).filter((value): value is string => typeof value === "string"),
+      ...Object.values(REPLIES),
+      FUB_FAILURE_VISITOR_LINE,
+    ];
+    const shown = lines.filter((line) => line.includes(PHONES.team));
+    expect(shown.length).toBeGreaterThan(0);
+    for (const line of shown) {
+      expect(line, line).toContain(PHONES.exp);
+      expect(line, line).toContain("eXp Realty office");
+    }
+    for (const line of [COPY.leadFailed, COPY.aiDown, COPY.unconfigured, COPY.tooMany, COPY.rateLimited, FUB_FAILURE_VISITOR_LINE]) {
+      expect(line).toContain(`or the eXp Realty office at ${PHONES.exp}`);
+    }
   });
 
   it("answers a Pennsylvania question without claiming the team works there", () => {

@@ -89,7 +89,7 @@ Buyer events are `Property Inquiry` when a town, price range, or address was giv
 - 20 posts per IP per 10 minutes, enforced in the Worker with a sliding window. The Workers Rate Limiting binding only allows a 10 or 60 second period and is approximate per location, so `IP_RATE_LIMITER` is an extra burst gate of 20 posts per minute. A shared mobile network can trip an IP limit. Raise `LIMITS` in `src/limits.ts` if the team sees that.
 - Leads need a name plus a phone or an email. A phone also needs the TCPA checkbox.
 - The honeypot field must be empty. Submissions faster than 4 seconds, or older than a day, are refused.
-- If Follow Up Boss does not return 200 or 201, the visitor sees a thank you plus the team line `(609) 757-9647`. The Worker logs the status. There is no mailto link.
+- If Follow Up Boss does not return 200 or 201, the visitor sees a thank you plus the team line `(609) 757-9647` and the eXp Realty office `(866) 201-6210`. The Worker logs the status. There is no mailto link.
 
 ## Compliance copy
 
