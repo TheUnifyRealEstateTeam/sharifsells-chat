@@ -120,6 +120,7 @@ export const REPLIES = {
   statewideLicense:
     "A New Jersey real estate license covers the whole state. Unify Real Estate Team, brokered by eXp Realty helps buyers and sellers across New Jersey.",
   otherState: `This chat covers New Jersey. You can call the team line at ${PHONES.team} or the eXp Realty office at ${PHONES.exp} to ask about other states.`,
+  serviceArea: `We help buyers and sellers across Central and Northern New Jersey, including Mercer, Middlesex, Monmouth, Somerset, Union, Morris, and surrounding New Jersey counties. Call or text the team line at ${PHONES.team} or the eXp Realty office at ${PHONES.exp}.`,
   stayOnHome: "What matters most to you in the home?",
   askCommute:
     "If a commute is part of the search, how long do you want the drive to be? I won't pick a town for you.",

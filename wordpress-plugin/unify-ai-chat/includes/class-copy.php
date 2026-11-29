@@ -50,6 +50,7 @@ class Unify_Chat_Copy {
 	const STAY_ON_TOPIC = 'No number needed. We can stay on the process you were asking about. What part should we unpack next?';
 	const STATEWIDE = 'A New Jersey real estate license covers the whole state. Unify Real Estate Team, brokered by eXp Realty helps buyers and sellers across New Jersey.';
 	const OTHER_STATE = 'This chat covers New Jersey. You can call the team line at (609) 757-9647 or the eXp Realty office at (866) 201-6210 to ask about other states.';
+	const SERVICE_AREA = 'We help buyers and sellers across Central and Northern New Jersey, including Mercer, Middlesex, Monmouth, Somerset, Union, Morris, and surrounding New Jersey counties. Call or text the team line at (609) 757-9647 or the eXp Realty office at (866) 201-6210.';
 	const STAY_ON_HOME = 'What matters most to you in the home?';
 	const ASK_COMMUTE = "If a commute is part of the search, how long do you want the drive to be? I won't pick a town for you.";
 	const SALE_CONTINUE = 'We can stay on the sale itself. What part of the process do you want next?';
@@ -101,6 +102,7 @@ class Unify_Chat_Copy {
 			self::STAY_ON_TOPIC,
 			self::STATEWIDE,
 			self::OTHER_STATE,
+			self::SERVICE_AREA,
 			self::STAY_ON_HOME,
 			self::ASK_COMMUTE,
 			self::SALE_CONTINUE,

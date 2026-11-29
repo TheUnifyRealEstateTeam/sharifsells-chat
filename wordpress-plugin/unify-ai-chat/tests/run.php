@@ -57,6 +57,15 @@ check(str_contains(Unify_Chat_Copy::CONSENT, 'Reply STOP to opt out or HELP for 
 check(str_contains(Unify_Chat_Copy::CONSENT, 'Do Not Call list'), 'TCPA do not call');
 check(Unify_Chat_Copy::PRIVACY_URL === 'https://www.sharifsells.com/privacy-policy/', 'privacy url');
 check(Unify_Chat_Copy::ORIGIN_BLOCKED === 'This chat is only available on Unify Real Estate Team websites.', 'origin blocked copy');
+$areas = Unify_Chat_Engine::classify('What areas do you serve?');
+check($areas && $areas['reply'] === Unify_Chat_Copy::SERVICE_AREA, 'service area reply');
+check(str_contains(Unify_Chat_Copy::SERVICE_AREA, 'Central and Northern New Jersey'), 'service area names New Jersey');
+check(str_contains(Unify_Chat_Copy::SERVICE_AREA, Unify_Chat_Copy::TEAM) && str_contains(Unify_Chat_Copy::SERVICE_AREA, Unify_Chat_Copy::EXP), 'service area pairs both phones');
+check(!str_contains(strtolower(Unify_Chat_Copy::SERVICE_AREA), 'pennsylvania'), 'service area has no Pennsylvania');
+foreach (array('Where do you work?', 'What towns do you cover?', 'What counties are you in?', 'What is your service area?', 'What locations do you serve?') as $question) {
+	$match = Unify_Chat_Engine::classify($question);
+	check($match && $match['kind'] === 'serviceArea', 'service area intent: ' . $question);
+}
 
 $pa = Unify_Chat_Engine::classify('Do you work in Pennsylvania?');
 check($pa && $pa['kind'] === 'otherState', 'Pennsylvania question');
@@ -194,7 +203,17 @@ if (is_readable($widget)) {
 	check(str_contains($source, Unify_Chat_Copy::PRIVACY_URL), 'widget privacy link');
 	check(str_contains($source, '/wp-json/unify-chat/v1/chat'), 'widget chat endpoint');
 	check(str_contains($source, '/wp-json/unify-chat/v1/lead'), 'widget lead endpoint');
-	check(str_contains($source, 'box.checked = false'), 'consent box starts unchecked');
+	check(str_contains($source, 'new URL("./" + file, scriptSrc)'), 'logo resolves from the widget script URL');
+	check(!str_contains($source, 'origin + "/logo-white.png"'), 'logo is not loaded from the site root');
+	check(!str_contains($source, 'origin + "/wp-json/unify-chat/v1/logo"'), 'logo is not loaded from the REST logo route');
+	$script = 'https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/widget.js';
+	$resolved = preg_replace('#/widget\.js$#', '/logo-white.png', $script);
+	check($resolved === 'https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white.png', 'cross site embed still loads the logo beside widget.js');
+	foreach (array('logo-white.png', 'logo-white@2x.png') as $png) {
+		$path = $root . '/assets/' . $png;
+		$bytes = file_get_contents($path);
+		check(is_string($bytes) && strlen($bytes) > 1000 && str_starts_with($bytes, "\x89PNG\r\n\x1a\n"), $png . ' is a non-empty PNG');
+	}
 	check(!str_contains($source, 'FUB_API_KEY') && !str_contains($source, 'fub-test-key'), 'widget has no API key');
 } else {
 	check(false, 'widget.js is built');

@@ -9,9 +9,7 @@ mkdirSync(assets, { recursive: true });
 let script = buildWidgetScript(true);
 script = script
   .replaceAll('"/api/chat"', '"/wp-json/unify-chat/v1/chat"')
-  .replaceAll('"/api/lead"', '"/wp-json/unify-chat/v1/lead"')
-  .replaceAll('"/logo-white.png"', '"/wp-json/unify-chat/v1/logo"')
-  .replaceAll('"/logo-white@2x.png"', '"/wp-json/unify-chat/v1/logo?size=2x"');
+  .replaceAll('"/api/lead"', '"/wp-json/unify-chat/v1/lead"');
 
 writeFileSync(resolve(assets, "widget.js"), script);
 copyFileSync(resolve(root, "assets/logo-white.png"), resolve(assets, "logo-white.png"));

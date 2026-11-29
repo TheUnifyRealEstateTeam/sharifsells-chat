@@ -42,8 +42,21 @@ describe("widget delivery", () => {
     expect(source).toContain(COPY.footerAi);
     expect(source).toContain(COPY.logoAlt);
     expect(source).toContain(COPY.headerAi);
-    expect(source).toContain("/logo-white.png");
-    expect(source).toContain("/logo-white@2x.png");
+    expect(source).toContain("logo-white.png");
+    expect(source).toContain("logo-white@2x.png");
+    expect(source).toContain('new URL("./" + file, scriptSrc)');
+    expect(source).not.toContain('origin + "/logo-white.png"');
+    const embedded = "https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/widget.js";
+    expect(new URL("./logo-white.png", embedded).href).toBe(
+      "https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white.png",
+    );
+    expect(new URL("./logo-white@2x.png", embedded).href).toBe(
+      "https://www.sharifsells.com/wp-content/plugins/unify-ai-chat/assets/logo-white@2x.png",
+    );
+    expect(new URL("./logo-white.png", embedded).href).not.toContain("stunningnjhomes.com");
+    expect(new URL("./logo-white.png", "https://chat.example/widget.js").href).toBe(
+      "https://chat.example/logo-white.png",
+    );
     expect(source).toContain("Not now");
     expect(source).toContain("Current brokerage");
     expect(source).toContain("Years licensed");

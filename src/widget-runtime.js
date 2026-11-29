@@ -4,7 +4,8 @@ export const widgetRuntime = `(function () {
   var COPY = __COPY_JSON__;
   var CSS = __CSS_JSON__;
   var startedAt = Date.now();
-  var origin = widgetOrigin();
+  var scriptSrc = widgetScriptSrc();
+  var origin = widgetOrigin(scriptSrc);
 
     function privacyPolicyHref() {
       var host = String(location.hostname || "").toLowerCase().replace(/^www\\./, "");
@@ -14,14 +15,22 @@ export const widgetRuntime = `(function () {
       return COPY.privacyPolicyUrl;
     }
 
-    function widgetOrigin() {
+    function widgetScriptSrc() {
     var current = document.currentScript;
-    if (current && current.src) return new URL(current.src).origin;
+    if (current && current.src) return current.src;
     var nodes = document.getElementsByTagName("script");
     for (var i = nodes.length - 1; i >= 0; i--) {
-      if (nodes[i].src && nodes[i].src.indexOf("/widget.js") !== -1) return new URL(nodes[i].src).origin;
+      if (nodes[i].src && nodes[i].src.indexOf("widget.js") !== -1) return nodes[i].src;
     }
-    return location.origin;
+    return location.href;
+  }
+
+    function widgetOrigin(src) {
+    try { return new URL(src).origin; } catch (error) { return location.origin; }
+  }
+
+    function logoUrl(file) {
+    try { return new URL("./" + file, scriptSrc).toString(); } catch (error) { return file; }
   }
 
   function start() {
@@ -57,8 +66,8 @@ export const widgetRuntime = `(function () {
     logo.width = 300;
     logo.height = 127;
     logo.decoding = "async";
-    logo.src = origin + "/logo-white.png";
-    logo.srcset = origin + "/logo-white.png 1x, " + origin + "/logo-white@2x.png 2x";
+    logo.src = logoUrl("logo-white.png");
+    logo.srcset = logoUrl("logo-white.png") + " 1x, " + logoUrl("logo-white@2x.png") + " 2x";
     var ai = el("p", "ai");
     ai.textContent = COPY.headerAi;
     brand.append(logo, ai);

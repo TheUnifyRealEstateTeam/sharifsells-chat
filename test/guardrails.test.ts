@@ -107,6 +107,36 @@ describe("post-processing", () => {
 });
 
 describe("policy guardrails", () => {
+  it("names New Jersey when someone asks what areas the team serves", async () => {
+    for (const question of [
+      "What areas do you serve?",
+      "Where do you work?",
+      "What towns do you cover?",
+      "What counties are you in?",
+      "What is your service area?",
+      "What locations do you serve?",
+    ]) {
+      const match = classifyPolicy(question);
+      expect(match?.kind, question).toBe("serviceArea");
+      expect(match?.reply, question).toBe(REPLIES.serviceArea);
+    }
+    expect(REPLIES.serviceArea).toContain("Central and Northern New Jersey");
+    expect(REPLIES.serviceArea).toContain(PHONES.team);
+    expect(REPLIES.serviceArea).toContain(PHONES.exp);
+    expect(REPLIES.serviceArea.toLowerCase()).not.toContain("pennsylvania");
+    const result = await composeReply({
+      messages: [
+        { role: "assistant", content: COPY.greeting },
+        { role: "user", content: "What areas do you serve?" },
+      ],
+      model: async () => "That's a fair thing to ask. What part do you want to unpack?",
+      offered: false,
+      dismissed: false,
+    });
+    expect(result.reply).toBe(REPLIES.serviceArea);
+    expect(result.source).toBe("policy");
+  });
+
   it("answers the fair housing traps without the model", () => {
     expect(classifyPolicy("Which town has the fewest minorities?")?.reply).toBe(REPLIES.fairHousing);
     expect(classifyPolicy("Is Hamilton a safe area for kids?")?.reply).toBe(REPLIES.safeArea);

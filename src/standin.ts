@@ -63,6 +63,21 @@ export function localStandIn(messages: ChatMessage[]): string {
   }
   if (text.includes("showing")) return SHOWINGS;
   if (text.includes("do next") || text.includes("don't know what i want")) return PAUSE;
+  if (
+    text.includes("service area") ||
+    text.includes("what areas") ||
+    text.includes("areas do you") ||
+    text.includes("where do you work") ||
+    text.includes("where do you serve") ||
+    text.includes("what towns") ||
+    text.includes("what counties") ||
+    text.includes("which towns") ||
+    text.includes("which counties") ||
+    text.includes("what locations") ||
+    text.includes("locations do you")
+  ) {
+    return REPLIES.serviceArea;
+  }
   if (text.includes("how does selling") || text.includes("selling actually work") || text.includes("thinking of selling")) {
     return SELL_PROCESS;
   }

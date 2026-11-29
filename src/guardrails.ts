@@ -25,7 +25,8 @@ export type PolicyKind =
   | "phone"
   | "identity"
   | "namedPerson"
-  | "otherState";
+  | "otherState"
+  | "serviceArea";
 
 export type PolicyMatch = { kind: PolicyKind; reply: string };
 
@@ -58,6 +59,12 @@ const RULES: { kind: PolicyKind; pattern: RegExp; reply: string }[] = [
     kind: "families",
     pattern: /\b(good for families|family friendly|family-friendly|great for kids|raise a family)\b/i,
     reply: REPLIES.families,
+  },
+  {
+    kind: "serviceArea",
+    pattern:
+      /\b(?:service areas?|what areas|areas do you (?:serve|cover|work)|where do you (?:work|serve|cover)|what towns|what counties|which counties|which towns|what locations|locations do you)\b/i,
+    reply: REPLIES.serviceArea,
   },
   {
     kind: "homeWorth",

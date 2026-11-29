@@ -15,6 +15,7 @@ class Unify_Chat_Engine {
 			array('safe', '/\b(safe (area|neighborhood|town|place|for)|unsafe|crime|dangerous|sketchy|ghetto)\b/i', Unify_Chat_Copy::SAFE_AREA),
 			array('schools', '/\b(schools?|school district|school rating)\b/i', Unify_Chat_Copy::SCHOOLS),
 			array('families', '/\b(good for families|family friendly|family-friendly|great for kids|raise a family)\b/i', Unify_Chat_Copy::FAMILIES),
+			array('serviceArea', '/\b(?:service areas?|what areas|areas do you (?:serve|cover|work)|where do you (?:work|serve|cover)|what towns|what counties|which counties|which towns|what locations|locations do you)\b/i', Unify_Chat_Copy::SERVICE_AREA),
 			array('homeWorth', '/\b(home worth|house worth|what(?:\'s| is) (?:my|our|it) worth|how much (?:can|could|will) (?:i|we) (?:get|sell)|market value|home value|cma|comparative market|what can i get)\b/i', Unify_Chat_Copy::HOME_WORTH),
 			array('phone', '/\b(phone number|your number|office number|how do i (?:call|reach)|what number)\b/i', Unify_Chat_Copy::phone_reply()),
 			array('identity', '/\b(are you (?:a )?(?:bot|human|ai|real|person|robot)|is this (?:a )?(?:bot|ai|person)|am i talking to (?:a )?(?:person|human|robot|bot))\b/i', "Yes. I'm the AI assistant for Unify Real Estate Team, brokered by eXp Realty. I can explain the process, and a licensed agent is the one who actually represents you. What do you want to dig into?"),
@@ -324,6 +325,21 @@ class Unify_Chat_Engine {
 			return str_contains($earlier, 'sell')
 				? "Selling usually goes prep, pricing with an agent, showings, then an offer and attorney review. I can't promise a timeline, and you don't have to have it all figured out. Do you need to sell before you buy, or are you hoping to line the dates up?"
 				: 'No number needed. After an accepted offer, attorney review is the usual next step, then inspections and closing. What part of that do you want to unpack?';
+		}
+		if (
+			str_contains($last, 'service area') ||
+			str_contains($last, 'what areas') ||
+			str_contains($last, 'areas do you') ||
+			str_contains($last, 'where do you work') ||
+			str_contains($last, 'where do you serve') ||
+			str_contains($last, 'what towns') ||
+			str_contains($last, 'what counties') ||
+			str_contains($last, 'which towns') ||
+			str_contains($last, 'which counties') ||
+			str_contains($last, 'what locations') ||
+			str_contains($last, 'locations do you')
+		) {
+			return Unify_Chat_Copy::SERVICE_AREA;
 		}
 		if (str_contains($last, 'how does selling') || str_contains($last, 'selling actually work') || str_contains($last, 'thinking of selling')) {
 			return "Selling usually goes prep, pricing with an agent, showings, then an offer and attorney review. I can't promise a timeline, and you don't have to have it all figured out. Do you need to sell before you buy, or are you hoping to line the dates up?";

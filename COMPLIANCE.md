@@ -83,6 +83,8 @@ Fees, after the steps were already listed: I can't quote fees or commissions. Re
 
 New Jersey only: A New Jersey real estate license covers the whole state. Unify Real Estate Team, brokered by eXp Realty helps buyers and sellers across New Jersey.
 
+Service area: We help buyers and sellers across Central and Northern New Jersey, including Mercer, Middlesex, Monmouth, Somerset, Union, Morris, and surrounding New Jersey counties. Call or text the team line (609) 757-9647 or the eXp Realty office at (866) 201-6210.
+
 Another state, including Pennsylvania: This chat covers New Jersey. You can call the team line at (609) 757-9647 or the eXp Realty office at (866) 201-6210 to ask about other states.
 
 Demographics and steering: I won't compare towns by who lives there, and fair housing rules mean I don't steer on race, religion, national origin, or any protected characteristic. Official demographics are at census.gov, which is the right source for that. What do you actually want the home to be like?
