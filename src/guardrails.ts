@@ -189,6 +189,8 @@ export function shapeReply(
   if (/\blicen[sc]ed\b[^.]{0,80}\bcounty\b/i.test(reply)) reply = REPLIES.statewideLicense;
   if (mentionsUnstatedCommuteTown(opts.user, reply)) reply = REPLIES.askCommute;
   reply = limitBrandLine(reply, opts.priorAssistant ?? "");
+  reply = dropUnaskedPay(reply, opts.user);
+  reply = dropRepeatedSteps(reply, opts.priorAssistant ?? "");
   reply = keepOneQuestion(reply);
   if (opts.leadOffer && HANDOFF_LANGUAGE.test(reply)) {
     const stated = dropQuestions(reply);
@@ -206,6 +208,49 @@ export function limitBrandLine(reply: string, priorAssistant: string): string {
     return BRAND_LINE;
   });
   return next.replace(/\bin general terms,?\s*/gi, "").replace(/\bThat is the support at the team\.?\s*/gi, "");
+}
+
+const ASKED_PAY =
+  /\b(?:commission|fees?|splits?|revenue share|how much (?:can|do) i make|income|pay|paid)\b/i;
+
+const PAY_SENTENCE =
+  /\b(?:how they(?:'re| are) paid|commission|fees?|splits?|revenue share|paid on your|pay)\b/i;
+
+const STEPS_OFFER = /\b(general steps|selling steps|those steps|the steps instead|steps instead)\b/i;
+
+const STEP_MARKERS = ["prep", "pricing", "showing", "attorney"] as const;
+
+export function visitorAskedPay(userText: string): boolean {
+  const lines = userText.split("\n").map((line) => line.trim()).filter(Boolean);
+  return ASKED_PAY.test(lines.at(-1) ?? "");
+}
+
+export function alreadyGaveSellingSteps(text: string): boolean {
+  const lower = text.toLowerCase();
+  return STEP_MARKERS.filter((word) => lower.includes(word)).length >= 3;
+}
+
+export function feesReplyFor(priorAssistant: string): string {
+  return alreadyGaveSellingSteps(priorAssistant) ? REPLIES.feesAfterSteps : REPLIES.fees;
+}
+
+export function dropUnaskedPay(reply: string, userText: string): string {
+  if (visitorAskedPay(userText)) return reply;
+  const parts = splitSentences(reply);
+  const kept = parts.filter((sentence) => !PAY_SENTENCE.test(sentence));
+  if (kept.length === parts.length) return reply;
+  if (kept.length === 0) return "We can stay on the sale itself. What part of the process do you want next?";
+  return kept.join(" ");
+}
+
+export function dropRepeatedSteps(reply: string, priorAssistant: string): string {
+  const parts = splitSentences(reply);
+  const withoutOffer = parts.filter((sentence) => !STEPS_OFFER.test(sentence));
+  const listed = alreadyGaveSellingSteps(priorAssistant) || alreadyGaveSellingSteps(withoutOffer.join(" "));
+  if (!listed) return reply;
+  if (withoutOffer.length === parts.length) return reply;
+  if (withoutOffer.length === 0) return "What part of that process do you want to unpack?";
+  return withoutOffer.join(" ");
 }
 
 export function mentionsUnstatedCommuteTown(userText: string, reply: string): boolean {

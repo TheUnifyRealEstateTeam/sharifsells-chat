@@ -1,4 +1,5 @@
 import { COPY } from "./copy";
+import { CARD_SELLER } from "./intent";
 import { LIMITS } from "./limits";
 import { isChatMessage, type ChatMessage } from "./messages";
 import { digitsOnly } from "./text";
@@ -18,9 +19,7 @@ export function resolveIntent(requested: unknown, transcript: ChatMessage[]): Le
     .map((message) => message.content)
     .join("\n");
   const recruit = /\b(join(?:ing)?|recruit|i'm an agent|i am an agent)\b/i.test(blob);
-  const seller = /\b(home worth|house worth|home value|sell(?:ing)? my|i'm thinking of selling|thinking of selling)\b/i.test(
-    blob,
-  );
+  const seller = CARD_SELLER.test(blob);
   if (requested === "recruit") return "recruit";
   if (requested === "seller") return "seller";
   if (requested === "buyer") {

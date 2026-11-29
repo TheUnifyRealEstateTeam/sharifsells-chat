@@ -97,6 +97,8 @@ Model text is cleaned before it is shown.
 - `Certainly`, `As an AI`, and `I'd be happy to assist` are removed.
 - `best`, `#1`, `number one`, `top`, `guaranteed`, `guarantee`, and `sell fast` are removed. A sentence that no longer says anything is dropped.
 - A quoted price, a percentage, or an affirmative steering claim replaces the whole reply with the matching guardrail reply.
+- A sentence about pay, commission, or how an agent is paid is removed unless the visitor's latest message asked about pay, commission, or fees.
+- After the selling steps have already been listed, an offer to give "the general steps" is removed.
 
 Example in: `Certainly! I'd be happy to assist. We can tour on Saturday — and I'll keep it easy.`
 

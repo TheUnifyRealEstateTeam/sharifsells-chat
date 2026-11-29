@@ -26,10 +26,10 @@ const STAY_ON_PROCESS =
   "No number needed. After an accepted offer, attorney review is the usual next step, then inspections and closing. What part of that do you want to unpack?";
 
 const JOIN_OFFER =
-  "Agents here get coaching, a crew to lean on, and systems for the day to day. I don't get into pay, splits, or income. Want the day to day picture?";
+  "Agents here get coaching, a crew to lean on, and systems for the day to day. Want the day to day picture?";
 
 const DAY_TO_DAY =
-  "A work day here is coaching when you need it, a crew when a deal gets stuck, and systems that keep the paperwork moving. I don't get into pay or splits. What part of that day do you want to hear about?";
+  "A work day here is coaching when you need it, a crew when a deal gets stuck, and systems that keep the paperwork moving. What part of that day do you want to hear about?";
 
 const RECRUIT_INTRO = JOIN_OFFER;
 

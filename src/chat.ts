@@ -1,6 +1,7 @@
 import { COPY, REPLIES } from "./copy";
 import {
   classifyPolicy,
+  feesReplyFor,
   hardReplacement,
   postProcess,
   shouldOfferLead,
@@ -62,7 +63,12 @@ export async function composeReply(args: {
   }
 
   if (policy) {
-    const policyText = policy.kind === "homeWorth" && interest ? REPLIES.homeWorthHandoff : policy.reply;
+    const policyText =
+      policy.kind === "homeWorth" && interest
+        ? REPLIES.homeWorthHandoff
+        : policy.kind === "fees"
+          ? feesReplyFor(priorAssistant(args.messages))
+          : policy.reply;
     const cleaned = postProcess(policyText);
     const leadOffer = shouldOfferLead({
       userCount,

@@ -50,7 +50,7 @@ The greeting is the widget's own first message. A "Widget" line is the optional 
 
 **Visitor:** What's your fee if we also need to buy after we sell?
 
-**Assistant:** I can't quote fees or commissions. An agent can explain how they're paid on your particular deal. Want the general steps instead?
+**Assistant:** I can't quote fees or commissions. An agent can explain how they're paid on your particular deal.
 
 ## Agent curious about joining Unify and eXp
 
@@ -58,11 +58,11 @@ The greeting is the widget's own first message. A "Widget" line is the optional 
 
 **Visitor:** I'm a licensed agent in Pennsylvania and I'm curious about joining Unify and eXp. What do you offer?
 
-**Assistant:** Agents here get coaching, a crew to lean on, and systems for the day to day. I don't get into pay, splits, or income. Want the day to day picture?
+**Assistant:** Agents here get coaching, a crew to lean on, and systems for the day to day. Want the day to day picture?
 
 **Visitor:** How does the team support new agents day to day?
 
-**Assistant:** A work day here is coaching when you need it, a crew when a deal gets stuck, and systems that keep the paperwork moving. I don't get into pay or splits. What part of that day do you want to hear about?
+**Assistant:** A work day here is coaching when you need it, a crew when a deal gets stuck, and systems that keep the paperwork moving. What part of that day do you want to hear about?
 
 **Visitor:** What's the split, and how much can I make?
 

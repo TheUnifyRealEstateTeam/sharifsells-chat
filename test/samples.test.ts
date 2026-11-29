@@ -49,6 +49,8 @@ describe("sample transcripts", () => {
     expect(seller.turns[2].text).toBe(REPLIES.homeWorth);
     expect(seller.turns[4].text).toBe(REPLIES.fees);
     expect(seller.turns[4].text.toLowerCase()).not.toContain("team leader");
+    expect(seller.turns[8].text).toBe(REPLIES.feesAfterSteps);
+    expect(seller.turns[8].text.toLowerCase()).not.toContain("general steps");
     expect(seller.turns[6].text.toLowerCase()).toContain("prep");
     expect(seller.turns[6].text.toLowerCase()).not.toContain("a week");
     expect(seller.turns.map((turn) => turn.text).join("\n")).not.toMatch(/\$\d/);

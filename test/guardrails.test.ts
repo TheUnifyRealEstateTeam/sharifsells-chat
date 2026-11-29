@@ -3,6 +3,9 @@ import { composeReply } from "../src/chat";
 import { COPY, PHONES, REPLIES } from "../src/copy";
 import {
   classifyPolicy,
+  dropRepeatedSteps,
+  dropUnaskedPay,
+  feesReplyFor,
   hardReplacement,
   mentionsUnstatedCommuteTown,
   postProcess,
@@ -307,8 +310,69 @@ describe("approved copy", () => {
     expect(SYSTEM_PROMPT).toContain(REPLIES.fairHousing);
     expect(SYSTEM_PROMPT).toContain(REPLIES.safeArea);
     expect(SYSTEM_PROMPT).toContain("do not ask for contact details");
+    expect(SYSTEM_PROMPT).toContain("unless the visitor just asked about pay, commission, or fees");
+    expect(SYSTEM_PROMPT).toContain('do not say "the general steps instead."');
+    const dayToDay = FEW_SHOTS.find((shot) => shot.user.includes("day to day"));
+    expect(dayToDay?.assistant.toLowerCase()).not.toContain("pay");
     expect(copyWithoutOfficialPhones(FEW_SHOTS.map((shot) => shot.assistant).join("\n"))).not.toMatch(
       /\d{3}[\s.-]?\d{3}[\s.-]?\d{4}/,
     );
+  });
+});
+
+const SELL_STEPS =
+  "Selling usually goes prep, pricing with an agent, showings, then an offer and attorney review. I can't promise a timeline.";
+
+describe("seller pay and repeated steps", () => {
+  it("keeps the pay explanation when they ask, and skips the steps offer after the steps were given", () => {
+    expect(feesReplyFor("")).toBe(REPLIES.fees);
+    expect(feesReplyFor(SELL_STEPS)).toBe(REPLIES.feesAfterSteps);
+    expect(feesReplyFor(SELL_STEPS).toLowerCase()).toContain("paid");
+    expect(feesReplyFor(SELL_STEPS).toLowerCase()).not.toContain("general steps");
+  });
+
+  it("drops an unprompted pay sentence and a steps offer that follows the steps", () => {
+    const volunteered = dropUnaskedPay(
+      `${SELL_STEPS} An agent can explain how they're paid on your particular deal.`,
+      "How does selling actually work in New Jersey?",
+    );
+    expect(volunteered.toLowerCase()).toContain("prep");
+    expect(volunteered.toLowerCase()).not.toContain("paid");
+    expect(volunteered.toLowerCase()).not.toContain("commission");
+
+    const repeated = dropRepeatedSteps(
+      `${SELL_STEPS} Want the general steps instead?`,
+      "",
+    );
+    expect(repeated.toLowerCase()).toContain("prep");
+    expect(repeated.toLowerCase()).not.toContain("general steps");
+  });
+
+  it("does not volunteer pay or repeat the steps through the model path", async () => {
+    const selling = await composeReply({
+      messages: [
+        { role: "assistant", content: COPY.greeting },
+        { role: "user", content: "How does selling actually work in New Jersey?" },
+      ],
+      model: async () =>
+        "Selling usually goes prep, pricing with an agent, showings, then an offer and attorney review. An agent can explain how they're paid on your particular deal. Want the general steps instead?",
+      offered: false,
+      dismissed: false,
+    });
+    expect(selling.reply.toLowerCase()).toContain("prep");
+    expect(selling.reply.toLowerCase()).not.toContain("paid");
+    expect(selling.reply.toLowerCase()).not.toContain("general steps");
+
+    const after = await composeReply({
+      messages: [
+        { role: "assistant", content: SELL_STEPS },
+        { role: "user", content: "What's your fee if we also need to buy after we sell?" },
+      ],
+      model: async () => "This should not be used.",
+      offered: false,
+      dismissed: false,
+    });
+    expect(after.reply).toBe(REPLIES.feesAfterSteps);
+    expect(after.policy).toBe("fees");
   });
 });

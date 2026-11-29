@@ -94,6 +94,8 @@ export const REPLIES = {
     "I don't want to guess with numbers. If this is about what a home is worth, an agent can do a free home value review. What are you trying to figure out?",
   fees:
     "I can't quote fees or commissions. An agent can explain how they're paid on your particular deal. Want the general steps instead?",
+  feesAfterSteps:
+    "I can't quote fees or commissions. An agent can explain how they're paid on your particular deal.",
   regularListing:
     "If you want to sell, a regular listing with an agent is the conversation I can help with. What's going on with the house?",
   commute:

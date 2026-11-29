@@ -239,9 +239,9 @@ export const widgetRuntime = `(function () {
     }
 
     function inferIntent(messages) {
-      var blob = messages.filter(function (m) { return m.role === "user"; }).map(function (m) { return m.content; }).join(" ").toLowerCase();
-      if (/\\b(join\\w*|recruit\\w*|\\bagent\\b|brokerage)\\b/.test(blob)) return "recruit";
-      if (/\\b(sell|worth|home value)\\b/.test(blob)) return "seller";
+      var blob = messages.filter(function (m) { return m.role === "user"; }).map(function (m) { return m.content; }).join(" ");
+      if (__CARD_RECRUIT__.test(blob)) return "recruit";
+      if (__CARD_SELLER__.test(blob)) return "seller";
       return "buyer";
     }
 
