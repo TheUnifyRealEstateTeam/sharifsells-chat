@@ -1,5 +1,6 @@
 import { PHONES } from "./copy";
 import type { ChatMessage } from "./messages";
+import { canonicalSiteHost, SITE_SOURCES } from "./sites";
 import type { FubConfig, LeadInput, LeadIntent } from "./types";
 
 export type FubProperty = {
@@ -78,11 +79,20 @@ export function allowedPageUrl(value: string | undefined): string | undefined {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:") return undefined;
-    if (url.hostname !== "sharifsells.com" && url.hostname !== "www.sharifsells.com") return undefined;
+    if (!canonicalSiteHost(url.hostname)) return undefined;
     return url.toString();
   } catch {
     return undefined;
   }
+}
+
+export function sourcesForLead(
+  input: LeadInput,
+  config: FubConfig,
+): { source: string; sourceRecruiting: string } {
+  const site = canonicalSiteHost(input.siteHost);
+  if (site) return SITE_SOURCES[site];
+  return { source: config.source, sourceRecruiting: config.sourceRecruiting };
 }
 
 export function buildLeadMessage(input: LeadInput): string {
@@ -99,7 +109,9 @@ export function buildLeadMessage(input: LeadInput): string {
   }
   lines.push(`Consent to call or text: ${input.consent ? "yes" : "no"}`);
   const page = allowedPageUrl(input.pageUrl);
-  if (page) lines.push(`Page: ${page}`);
+  const site = canonicalSiteHost(input.siteHost) || (page ? canonicalSiteHost(new URL(page).hostname) : undefined);
+  lines.push(`Site: ${site || cleanField(input.siteHost) || "not given"}`);
+  lines.push(`Page: ${page || "not given"}`);
   lines.push("", "Transcript:", formatTranscript(input.transcript));
   return lines.join("\n");
 }
@@ -122,8 +134,9 @@ export function buildFubEvent(input: LeadInput, config: FubConfig): FubEvent {
   const name = input.name.trim();
   const { firstName, lastName } = splitName(name);
   const type = eventTypeFor(input);
+  const sources = sourcesForLead(input, config);
   const event: FubEvent = {
-    source: input.intent === "recruit" ? config.sourceRecruiting : config.source,
+    source: input.intent === "recruit" ? sources.sourceRecruiting : sources.source,
     system: config.system,
     type,
     message: buildLeadMessage(input),

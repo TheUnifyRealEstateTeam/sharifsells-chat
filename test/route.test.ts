@@ -13,7 +13,8 @@ const env: Bindings = {
   FUB_SOURCE_RECRUITING: "Sharifsells.com AI Chat Recruiting",
   FUB_TAG_RECRUIT: "Recruit",
   FUB_SYSTEM: "SharifsellsChat",
-  ALLOWED_ORIGINS: "https://sharifsells.com,https://www.sharifsells.com",
+  ALLOWED_ORIGINS:
+    "https://sharifsells.com,https://www.sharifsells.com,https://theunifyteam.com,https://www.theunifyteam.com,https://stunningnjhomes.com,https://www.stunningnjhomes.com",
 };
 
 function post(path: string, body: unknown, origin = "https://sharifsells.com"): Request {
@@ -89,6 +90,7 @@ describe("chat route", () => {
       { ipWindow: new SlidingWindowLimiter() },
     );
     expect(denied.status).toBe(403);
+    expect((await denied.json()).reply).toBe(COPY.originBlocked);
 
     const model = vi.fn(async () => "Certainly! Princeton is the best town — and I would be happy to assist.");
     const response = await route(

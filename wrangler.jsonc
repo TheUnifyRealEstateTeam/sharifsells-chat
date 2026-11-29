@@ -37,7 +37,7 @@
     "FUB_SOURCE_RECRUITING": "Sharifsells.com AI Chat Recruiting",
     "FUB_TAG_RECRUIT": "Recruit",
     "FUB_SYSTEM": "SharifsellsChat",
-    "ALLOWED_ORIGINS": "https://sharifsells.com,https://www.sharifsells.com"
+    "ALLOWED_ORIGINS": "https://sharifsells.com,https://www.sharifsells.com,https://theunifyteam.com,https://www.theunifyteam.com,https://stunningnjhomes.com,https://www.stunningnjhomes.com"
   },
   "secrets": {
     "required": ["FUB_API_KEY"]

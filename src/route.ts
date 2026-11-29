@@ -1,6 +1,7 @@
 import { composeReply, modelFromBindings } from "./chat";
 import { COPY } from "./copy";
 import { postFubEvent, buildFubEvent, fubConfigFrom } from "./fub";
+import { attributionFromRequest } from "./sites";
 import {
   PayloadError,
   corsHeaders,
@@ -149,14 +150,24 @@ async function handleLead(
     return json(errorBody(decision.reply, decision.error), decision.status, headers);
   }
   const config = fubConfigFrom(env);
-  const event = buildFubEvent(decision.lead, config);
+  const attribution = attributionFromRequest(request, decision.lead.pageUrl);
+  const lead = { ...decision.lead, siteHost: attribution.site ?? attribution.host };
+  const event = buildFubEvent(lead, config);
   const result = await postFubEvent(event, config, fetchImpl);
   if (!result.ok) {
     console.error(JSON.stringify({ event: "fub_error", status: result.status, detail: result.detail }));
     return json({ ok: false, thankYou: COPY.leadFailed, reply: COPY.leadFailed }, 200, headers);
   }
-  console.log(JSON.stringify({ event: "lead", intent: decision.lead.intent, type: event.type, status: result.status }));
-  return json({ ok: true, thankYou: COPY.thankYou, lead_type: decision.lead.intent }, 200, headers);
+  console.log(
+    JSON.stringify({
+      event: "lead",
+      intent: lead.intent,
+      type: event.type,
+      site: lead.siteHost,
+      status: result.status,
+    }),
+  );
+  return json({ ok: true, thankYou: COPY.thankYou, lead_type: lead.intent }, 200, headers);
 }
 
 function parseMessages(value: unknown): { ok: true; messages: ChatMessage[] } | { ok: false; status: number; error: string; reply: string } {

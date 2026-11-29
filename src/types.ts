@@ -33,6 +33,7 @@ export type LeadInput = {
   consent: boolean;
   transcript: ChatMessage[];
   pageUrl?: string;
+  siteHost?: string;
   company_website?: string;
   startedAt?: number;
 };

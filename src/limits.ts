@@ -17,4 +17,8 @@ export const DEFAULT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
 export const PRODUCTION_ORIGINS = [
   "https://sharifsells.com",
   "https://www.sharifsells.com",
+  "https://theunifyteam.com",
+  "https://www.theunifyteam.com",
+  "https://stunningnjhomes.com",
+  "https://www.stunningnjhomes.com",
 ] as const;

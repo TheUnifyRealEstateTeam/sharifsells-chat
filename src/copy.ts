@@ -15,6 +15,8 @@ export const COPY = {
   consent:
     "By checking this box and submitting your phone number, you agree that Unify Real Estate Team, brokered by eXp Realty may call or text you about your inquiry, including by automated technology, even if your number is on a Do Not Call list. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to buy, sell, or join the team. See our ",
   privacyPolicyUrl: "https://www.sharifsells.com/privacy-policy/",
+  /** Hosts without www. Add a URL here when a site has its own privacy page. */
+  privacyPolicyByHost: {} as Record<string, string>,
   consentCheck:
     "I agree to receive calls and texts from Unify Real Estate Team, brokered by eXp Realty about this inquiry.",
   footerLegal:
@@ -40,7 +42,7 @@ export const COPY = {
   tooMany:
     `We've covered a lot in this chat. Call or text the team line ${PHONES.team} or the eXp Realty office at ${PHONES.exp} and a person can keep going with you.`,
   rateLimited: `You're sending notes a little fast. Wait a few minutes and try again, or call or text the team line ${PHONES.team} or the eXp Realty office at ${PHONES.exp}.`,
-  originBlocked: "This chat is only available on sharifsells.com.",
+  originBlocked: "This chat is only available on Unify Real Estate Team websites.",
   messageTooLong: "That note is a little long. Try it in 500 characters or less.",
   fallbackContinue: "We can keep this in the chat. What part do you want to dig into?",
   softFallback:
@@ -68,6 +70,14 @@ export const COPY = {
     { label: "I might join the team", text: "I'm an agent and I might join the team." },
   ],
 } as const;
+
+/** Default privacy page, or a per-site URL when one is configured. */
+export function privacyPolicyFor(hostname: string, overrides: Record<string, string> = COPY.privacyPolicyByHost): string {
+  const host = hostname.toLowerCase().replace(/^www\./, "");
+  const custom = overrides[host];
+  if (typeof custom === "string" && custom.startsWith("https://")) return custom;
+  return COPY.privacyPolicyUrl;
+}
 
 export const REPLIES = {
   homeWorth:

@@ -1,6 +1,6 @@
 # Sharifsells chat
 
-AI chat widget for [sharifsells.com](https://sharifsells.com), the WordPress site of Unify Real Estate Team, brokered by eXp Realty. The widget is one async script tag. The script, its CSS, the chat API, and lead delivery all come from a single Cloudflare Worker.
+AI chat widget for Unify Real Estate Team, brokered by eXp Realty. One Cloudflare Worker serves the chat on sharifsells.com, theunifyteam.com, and stunningnjhomes.com. The widget is one async script tag. The script, its CSS, the chat API, and lead delivery all come from that Worker.
 
 Nothing in this repo has been deployed.
 
@@ -66,12 +66,12 @@ Open `http://localhost:8787/preview`. The page is a WordPress style shell with A
 | Name | Role |
 | --- | --- |
 | `FUB_API_KEY` | Secret. Follow Up Boss API key. Required before the bubble is served. |
-| `FUB_SOURCE` | Lead source for buyers and sellers. Default `Sharifsells.com AI Chat`. |
-| `FUB_SOURCE_RECRUITING` | Lead source for agent recruiting. Default `Sharifsells.com AI Chat Recruiting`. |
+| `FUB_SOURCE` | Fallback buyer and seller source when the page is not one of the three sites. On a known site the source is chosen from the host: `Sharifsells.com AI Chat`, `TheUnifyTeam.com AI Chat`, or `StunningNJHomes.com AI Chat`. |
+| `FUB_SOURCE_RECRUITING` | Fallback recruiting source. On a known site it is the matching `AI Chat Recruiting` source. |
 | `FUB_TAG_RECRUIT` | Person tag on recruiting leads. Default `Recruit`. |
 | `FUB_SYSTEM` | `X-System` header and the event `system` field. Default `SharifsellsChat`. |
 | `AI_MODEL` | Workers AI model id. |
-| `ALLOWED_ORIGINS` | Comma separated origins. Default is `https://sharifsells.com` and `https://www.sharifsells.com`. `http://localhost` and `http://127.0.0.1` are also accepted so local preview can call the API. |
+| `ALLOWED_ORIGINS` | Comma separated origins. Default is sharifsells.com, theunifyteam.com, and stunningnjhomes.com, each with and without www. `http://localhost` and `http://127.0.0.1` are also accepted so local preview can call the API. |
 
 ## Routes
 

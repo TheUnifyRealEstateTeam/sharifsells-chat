@@ -6,7 +6,15 @@ export const widgetRuntime = `(function () {
   var startedAt = Date.now();
   var origin = widgetOrigin();
 
-  function widgetOrigin() {
+    function privacyPolicyHref() {
+      var host = String(location.hostname || "").toLowerCase().replace(/^www\\./, "");
+      var map = COPY.privacyPolicyByHost || {};
+      var custom = map[host];
+      if (typeof custom === "string" && custom.indexOf("https://") === 0) return custom;
+      return COPY.privacyPolicyUrl;
+    }
+
+    function widgetOrigin() {
     var current = document.currentScript;
     if (current && current.src) return new URL(current.src).origin;
     var nodes = document.getElementsByTagName("script");
@@ -280,7 +288,7 @@ export const widgetRuntime = `(function () {
       consentText.id = "ss-consent";
       consentText.append(document.createTextNode(COPY.consent));
       var privacy = document.createElement("a");
-      privacy.href = COPY.privacyPolicyUrl;
+      privacy.href = privacyPolicyHref();
       privacy.target = "_blank";
       privacy.rel = "noopener noreferrer";
       privacy.textContent = "Privacy Policy";
